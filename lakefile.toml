@@ -1,0 +1,10 @@
+name = "halfSpaceKPZ"
+defaultTargets = ["HalfSpaceKPZ"]
+packagesDir = "mathlib4/.lake/packages"
+
+[[require]]
+name = "mathlib"
+path = "mathlib4"
+
+[[lean_lib]]
+name = "HalfSpaceKPZ"
