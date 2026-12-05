@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this formalization, please cite the accompanying manuscript."
+title: "HalfSpaceKPZ Lean formalization"
+type: software
+authors:
+  - name: "HalfSpaceKPZ contributors"
+repository-code: "https://github.com/sayan-pq/hskpz_bulk"
+preferred-citation:
+  type: unpublished
+  title: "Half-space KPZ equation in the bulk"
+  authors:
+    - family-names: Das
+      given-names: Sayan
+    - family-names: He
+      given-names: Jimmy
+    - family-names: Tao
+      given-names: Ran
+  url: "https://github.com/sayan-pq/hskpz_bulk/blob/main/HSKPZ_bulk.pdf"
