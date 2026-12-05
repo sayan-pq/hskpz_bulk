@@ -15,7 +15,7 @@ open scoped ENNReal Topology
 
 namespace HalfSpaceKPZ.Polymer
 
-private theorem extendedAiryCountFredholm_interval {k : ℕ} (t : Fin k → ℝ)
+theorem extendedAiryCountFredholm_interval {k : ℕ} (t : Fin k → ℝ)
     (j : Fin k) (a b d : ℝ) :
     extendedAiryCountFredholm t (fun _ ↦ a) (fun p ↦ if p.1=j ∧ p.2 ≤ b then d else 0) =
       gramFredholmDet (ENNReal.ofReal d • volume.restrict (Ioc a b)) airyKernel := by

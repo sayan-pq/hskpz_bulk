@@ -273,4 +273,50 @@ theorem airyKernel_diag_eq_deriv (x : ℝ) :
   simp_rw [← pow_two]
   linarith
 
+/-- The Airy kernel satisfies the Christoffel–Darboux identity. -/
+theorem sub_mul_airyKernel_eq (x y : ℝ) :
+    (x - y) * airyKernel x y =
+      airyAi x * deriv airyAi y - deriv airyAi x * airyAi y := by
+  let W (u : ℝ) := airyAi (x + u) * deriv airyAi (y + u) -
+    deriv airyAi (x + u) * airyAi (y + u)
+  have hW (u : ℝ) :
+      HasDerivAt W ((y - x) * (airyAi (x + u) * airyAi (y + u))) u := by
+    have hA (z : ℝ) : HasDerivAt (fun v ↦ airyAi (z + v)) (deriv airyAi (z + u)) u := by
+      rw [(hasDerivAt_airyAi_first (z + u)).deriv]
+      simpa only [Function.comp_def, mul_one] using
+        (hasDerivAt_airyAi_first (z + u)).comp u ((hasDerivAt_id u).const_add z)
+    have hD (z : ℝ) :
+        HasDerivAt (fun v ↦ deriv airyAi (z + v)) ((z + u) * airyAi (z + u)) u := by
+      simpa only [Function.comp_def, mul_one] using
+        (hasDerivAt_deriv_airyAi (z + u)).comp u ((hasDerivAt_id u).const_add z)
+    convert ((hA x).mul (hD y)).sub ((hD x).mul (hA y)) using 1
+    ring
+  have hExp : Tendsto (fun z : ℝ ↦ Real.exp (-z)) atTop (𝓝 0) :=
+    Real.tendsto_exp_atBot.comp tendsto_neg_atTop_atBot
+  have hA₀ : Tendsto airyAi atTop (𝓝 0) := by
+    apply tendsto_zero_iff_norm_tendsto_zero.mpr
+    exact squeeze_zero (fun _ ↦ norm_nonneg _) norm_airyAi_le
+      (by simpa only [mul_zero] using hExp.const_mul airyBoundConstant)
+  obtain ⟨C, _, hC⟩ := exists_norm_deriv_airyAi_le_exp
+  have hD₀ : Tendsto (deriv airyAi) atTop (𝓝 0) := by
+    apply tendsto_zero_iff_norm_tendsto_zero.mpr
+    exact squeeze_zero (fun _ ↦ norm_nonneg _) hC
+      (by simpa only [mul_zero] using hExp.const_mul C)
+  have shift (z : ℝ) : Tendsto (fun u : ℝ ↦ z + u) atTop atTop :=
+    tendsto_atTop_add_const_left _ _ tendsto_id
+  have hLim : Tendsto W atTop (𝓝 0) := by
+    simpa only [W, Function.comp_def, mul_zero, sub_zero] using
+      ((hA₀.comp (shift x)).mul (hD₀.comp (shift y))).sub
+        ((hD₀.comp (shift x)).mul (hA₀.comp (shift y)))
+  have hInt : IntegrableOn (fun u ↦ airyAi (x + u) * airyAi (y + u)) (Ioi 0) := by
+    refine ((Lp.memLp (airyFeature x)).integrable_mul (Lp.memLp (airyFeature y))).congr ?_
+    filter_upwards [coeFn_airyFeature x, coeFn_airyFeature y] with u hx hy
+    simp only [Pi.mul_apply, hx, hy]
+  have h := integral_Ioi_of_hasDerivAt_of_tendsto' (a := (0 : ℝ))
+    (fun u _ ↦ hW u) (hInt.const_mul (y - x)) hLim
+  rw [integral_const_mul, ← airyKernel] at h
+  dsimp only [W] at h
+  simp only [add_zero] at h
+  linear_combination -h
+
 end HalfSpaceKPZ.Polymer

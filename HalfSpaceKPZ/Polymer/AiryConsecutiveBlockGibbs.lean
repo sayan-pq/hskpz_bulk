@@ -123,7 +123,9 @@ observed paths above and the adjacent path below. -/
 @[expose] def ParabolicAiryConsecutiveBlockBrownianGibbs : Prop :=
   HasVarianceTwoConsecutiveBlockGibbs parabolicAiryRankedPathLaw
 
-private theorem ae_airyTopBlockExterior_acceptance_ne_zero {μ : Measure (ℕ → C(ℝ,ℝ))}
+/-- A strictly ordered path realization supplies compatible pins and a
+continuous witness for positive hard-bridge acceptance. -/
+theorem ae_airyTopBlockExterior_acceptance_ne_zero {μ : Measure (ℕ → C(ℝ,ℝ))}
     (hOrder : ∀ᵐ f ∂μ, ∀ x : ℝ, StrictAnti (fun i : ℕ ↦ f i x)) (m : ℕ) (a : ℝ) {T : ℝ≥0}
     (hT : 0 < T) :
     ∀ᵐ v ∂μ.map (airyTopBlockExterior m a T),

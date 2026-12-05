@@ -65,7 +65,7 @@ private theorem weightedAiryInput_energy {a : ℝ} (ha : 0 < a) (z : Lp ℝ 2 μ
   exact Eventually.of_forall fun u hu ↦ by
     simpa only [Real.norm_eq_abs,sq_abs] using pow_le_pow_left₀ (norm_nonneg _) (hP u hu) 2
 
-private theorem integrable_airyFourierMultiplier {a : ℝ} (ha : 0 < a) :
+theorem integrable_airyFourierMultiplier {a : ℝ} (ha : 0 < a) :
     Integrable (airyFourierMultiplier a) := by
   have hG := (integrable_exp_neg_mul_sq (show 0 < a*(2*π)^2 by positivity)).const_mul (exp (a^3/3))
   refine hG.mono' (continuous_airyFourierMultiplier a).aestronglyMeasurable (Eventually.of_forall fun ξ ↦ ?_)
@@ -73,12 +73,12 @@ private theorem integrable_airyFourierMultiplier {a : ℝ} (ha : 0 < a) :
   have he : -a*(2*π*ξ)^2 = -(a*(2*π)^2)*ξ^2 := by ring
   rw [he]
 
-private theorem norm_airyFourierMultiplier_le {a : ℝ} (ha : 0 < a) (ξ : ℝ) :
+theorem norm_airyFourierMultiplier_le {a : ℝ} (ha : 0 ≤ a) (ξ : ℝ) :
     ‖airyFourierMultiplier a ξ‖ ≤ exp (a^3/3) := by
   rw [norm_airyFourierMultiplier]
-  exact mul_le_of_le_one_right (exp_nonneg _) (exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr ha.le) (sq_nonneg _)))
+  exact mul_le_of_le_one_right (exp_nonneg _) (exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr ha) (sq_nonneg _)))
 
-private theorem ofReal_airySynthesis_eq {a : ℝ} (ha : 0 < a) (v : ℝ → ℝ)
+theorem ofReal_airySynthesis_eq {a : ℝ} (ha : 0 < a) (v : ℝ → ℝ)
     (hg : Integrable (airyTiltedInput a v)) (x : ℝ) :
     (airySynthesis v x : ℂ) = (exp (-a*x):ℂ) *
       𝓕 (fun ξ ↦ airyFourierMultiplier a ξ * 𝓕 (airyTiltedInput a v) ξ) x := by
@@ -109,7 +109,7 @@ private theorem integral_sq_airySynthesis_le {a : ℝ} (ha : 0 < a) (s C : ℝ) 
     exact (norm_mul _ _).le.trans (mul_le_mul_of_nonneg_left (norm_fourier_le_integral_norm g ξ) (norm_nonneg _))
   have hG : MemLp (𝓕 g) 2 := memLp_fourier_integral hg hg₂
   have hn (ξ : ℝ) : ‖H ξ‖ ≤ exp (a^3/3)*‖𝓕 g ξ‖ :=
-    (norm_mul _ _).le.trans (mul_le_mul_of_nonneg_right (norm_airyFourierMultiplier_le ha ξ) (norm_nonneg _))
+    (norm_mul _ _).le.trans (mul_le_mul_of_nonneg_right (norm_airyFourierMultiplier_le ha.le ξ) (norm_nonneg _))
   have hH₂ : MemLp H 2 := (hG.const_mul (exp (a^3/3):ℂ)).of_le hc.aestronglyMeasurable
     (Eventually.of_forall fun ξ ↦ by
       refine (hn ξ).trans_eq ?_

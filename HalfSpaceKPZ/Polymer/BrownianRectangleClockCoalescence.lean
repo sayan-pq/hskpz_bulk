@@ -84,9 +84,6 @@ theorem airySheetLastPassageIncrement_eventually_eq_of_clock_matching
   have hZ := (isGreatest_rightmostAiryFiniteGeodesic x z (k+l) f (hl.trans hyz)).1
   exact ⟨_,hY.1,_,hZ.1,hY.2,hZ.2,hp.1,hp.2,hq.1,hq.2⟩
 
-/-- The source and terminal indices used for the countable Airy-sheet identities. -/
-abbrev BrownianRectangleRationalQuery := {q : ℚ // 0 < q} × ℚ
-
 /-- The Brownian rectangle clock limit suffices to construct the geometric
 reference if the rightmost characteristic Airy clocks converge to it and
 each pair of resulting paths at the same source has an interior overlap. -/

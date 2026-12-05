@@ -11,14 +11,14 @@ An arrow runs from a prerequisite to its consumer. In the tables, **Needs** list
 
 Theorems 1.4(a–c) are checked with the manuscript's hypotheses. Theorem 1.3 is checked conditional on the literature results listed below. Their proofs are deferred. Lean records them as explicit proposition arguments and checks the deductions from those arguments using the standard axioms `propext`, `Classical.choice`, and `Quot.sound`.
 
-## Deferred literature hypotheses
+## Literature inputs
 
-| ID | Explicit Lean hypothesis | Role |
+| ID | Lean proposition | Status and role |
 | --- | --- | --- |
-| AIRSTAB | `AirySheetStabilization` | The coupled [DOV Airy sheet identity][dov]. A continuous, diagonally stationary reference sheet has zero-source row equal to the top curve of the canonical parabolic Airy ensemble. For every positive rational source and rational endpoint pair, the deep last-passage difference eventually equals the sheet increment. [Lean statement](HalfSpaceKPZ/Polymer/LandscapeUnitSheetFromAiryReference.lean) |
-| AHCHAR | `AggarwalHuangParabolicCharacterization` | [Aggarwal–Huang, Theorem 2.9][ah], in the variance-two chart. A strictly ordered Brownian Gibbs ensemble with the parabolic top bound has the law of the parabolic Airy ensemble plus an independent random affine function. [Lean statement](HalfSpaceKPZ/Polymer/KPZAggarwalHuangConvergence.lean) |
+| AIRSTAB | `AirySheetStabilization` | Checked. The coupled [DOV Airy sheet identity][dov]. A continuous, diagonally stationary reference sheet has zero-source row equal to the top curve of the canonical parabolic Airy ensemble. For every positive rational source and rational endpoint pair, the deep last-passage difference eventually equals the sheet increment. [Lean proof](HalfSpaceKPZ/Polymer/AirySheetStabilization.lean) |
+| AHCHAR | `AggarwalHuangParabolicCharacterization` | Deferred. [Aggarwal–Huang, Theorem 2.9][ah], in the variance-two chart. A strictly ordered Brownian Gibbs ensemble with the parabolic top bound has the law of the parabolic Airy ensemble plus an independent random affine function. [Lean statement](HalfSpaceKPZ/Polymer/KPZAggarwalHuangConvergence.lean) |
 
-FLINE covers compact-open tightness of the actual scaled KPZ line ensemble and is checked unconditionally. GIBBSLIMIT provides strict ordering and Brownian Gibbs resampling of every cluster law. TOPDECAY provides the parabolic probability bound using the exact restored one-point laws. Together with AHCHAR, these inputs prove FLINELIMIT, the full convergence to the parabolic Airy line ensemble. T13 takes AIRSTAB and AHCHAR. [Lean proof](HalfSpaceKPZ/Polymer/KPZAggarwalHuangConvergence.lean)
+FLINE covers compact-open tightness of the actual scaled KPZ line ensemble and is checked unconditionally. GIBBSLIMIT provides strict ordering and Brownian Gibbs resampling of every cluster law. TOPDECAY provides the parabolic probability bound using the exact restored one-point laws. Together with AHCHAR, these inputs prove FLINELIMIT, the full convergence to the parabolic Airy line ensemble. T13 uses the checked AIRSTAB proof and assumes AHCHAR. [FLINELIMIT](HalfSpaceKPZ/Polymer/KPZAggarwalHuangConvergence.lean) · [T13](HalfSpaceKPZ/Polymer/KPZTheorem13.lean)
 
 ## Exact targets
 
@@ -59,7 +59,7 @@ flowchart TD
     GIBBSLIMIT["GIBBSLIMIT · checked Brownian Gibbs limits"] --> FLINELIMIT
     TOPDECAY["TOPDECAY · checked parabolic top bound"] --> FLINELIMIT
     AH["AHCHAR · deferred characterization"] --> FLINELIMIT
-    STAB["AIRSTAB · deferred coupled stabilization"] --> LAND["Airy sheet and full-space landscape limit"]
+    STAB["AIRSTAB · checked coupled stabilization"] --> LAND["Airy sheet and full-space landscape limit"]
     FLINELIMIT --> LAND
     LAND --> T13
     CROSS --> AVOID["AVOID · boundary-avoiding contribution"]
@@ -75,11 +75,13 @@ flowchart TD
 
 **Checked** means that the manuscript statement or indicated range has a Lean proof with its ordinary mathematical hypotheses and standard axioms. **Conditional** lists the deferred literature results used by the checked proof. The partial and open rows describe remaining work on auxiliary routes.
 
+Lean proves the total-variation estimate of [DV Theorem 7.2][dv], cited as DOV Theorem 6.6, for the slab laws and their concatenated continuous paths. Lean also proves both the summability and almost-sure modulus in DV Theorem 8.1. For DV Proposition 7.4, Lean verifies a counterexample with $\alpha=1$ and $\gamma=2$. The probability of two active ranks in the first $k+1$ ranks of the first slab has a lower bound of order $k^{-10/3}$, which rules out the stated exponential estimate at $m=\lfloor\sqrt{k}\rfloor$. Lean proves corrected DOV Proposition 6.7 with threshold $m(1+k^{\alpha-3\gamma/4})$ by localizing the rank window and counting disjoint close pairs. [AiryBridgeActiveRankTail.lean](HalfSpaceKPZ/Polymer/AiryBridgeActiveRankTail.lean) [AiryBridgeTheorem72.lean](HalfSpaceKPZ/Polymer/AiryBridgeTheorem72.lean) · [AiryBridgeContinuousReadout.lean](HalfSpaceKPZ/Polymer/AiryBridgeContinuousReadout.lean) · [AiryRankedCriticalModulus.lean](HalfSpaceKPZ/Polymer/AiryRankedCriticalModulus.lean) · [AiryBridgeActivePrefixLowerBound.lean](HalfSpaceKPZ/Polymer/AiryBridgeActivePrefixLowerBound.lean)
+
 | ID | Status | Checked result or remaining premise |
 | --- | --- | --- |
-| AIRSTAB | Hypothesis | Exact coupled Airy sheet stabilization is deferred. [LandscapeUnitSheetFromAiryReference.lean](HalfSpaceKPZ/Polymer/LandscapeUnitSheetFromAiryReference.lean) |
+| AIRSTAB | Checked | Lean proves the finite reverse-melon identity of [DOV Lemma 5.3][dov], the fixed-cut prefix limit of Lemma 6.2 at every rank, and Theorem 6.3 with corrected Proposition 6.7. At $\alpha=1/7$ and $\gamma=4/21$, the corrected threshold bounds the number of active ranks per box by $2(\log(k+1))^2$. The Brownian-driven bridge decomposition and the summable mesh bounds yield the $k^{3/7}$ last-passage error up to logarithms. Theorem 6.3 supplies the shape estimate for Lemma 7.1 and AIRSTAB. [AiryLastPassageDOV63.lean](HalfSpaceKPZ/Polymer/AiryLastPassageDOV63.lean) · [AirySheetStabilization.lean](HalfSpaceKPZ/Polymer/AirySheetStabilization.lean) |
 | AHCHAR | Hypothesis | The Aggarwal–Huang characterization is deferred. [KPZAggarwalHuangConvergence.lean](HalfSpaceKPZ/Polymer/KPZAggarwalHuangConvergence.lean) |
-| T13 | Conditional | AIRSTAB and AHCHAR. [KPZTheorem13.lean](HalfSpaceKPZ/Polymer/KPZTheorem13.lean) |
+| T13 | Conditional | AHCHAR. [KPZTheorem13.lean](HalfSpaceKPZ/Polymer/KPZTheorem13.lean) |
 | T14A | Checked | Subcritical Tracy–Widom limit. [KPZTheorem14.lean](HalfSpaceKPZ/Polymer/KPZTheorem14.lean) |
 | T14B | Checked | Supercritical Gaussian limit and divergence. [KPZTheorem14.lean](HalfSpaceKPZ/Polymer/KPZTheorem14.lean) |
 | T14C | Checked | Critical truncated Gaussian limit at moving times. [KPZTheorem14.lean](HalfSpaceKPZ/Polymer/KPZTheorem14.lean) |
@@ -137,17 +139,17 @@ flowchart TD
 | BOUND | Checked | The Gaussian limit in Proposition 3.5. [BoundPhaseFromIntegrated.lean](HalfSpaceKPZ/Polymer/BoundPhaseFromIntegrated.lean) |
 | AIRY | Checked | The canonical continuous strictly ordered parabolic Airy ensemble and Gibbs identities. [AiryRankedPathLaw.lean](HalfSpaceKPZ/Polymer/AiryRankedPathLaw.lean) · [AiryConsecutiveBlockGibbs.lean](HalfSpaceKPZ/Polymer/AiryConsecutiveBlockGibbs.lean) |
 | AIRYSHEET | Conditional | AIRSTAB supplies existence. The uniqueness argument is checked. [LandscapeUnitSheetFromAiryReference.lean](HalfSpaceKPZ/Polymer/LandscapeUnitSheetFromAiryReference.lean) · [AirySheetEmpiricalUniqueness.lean](HalfSpaceKPZ/Polymer/AirySheetEmpiricalUniqueness.lean) |
-| LANDSCAPE | Conditional | Existence and identification along the selected route use AIRSTAB and AHCHAR to supply the canonical sheet limit. Uniqueness follows from the metric law. [LandscapeAllCuts.lean](HalfSpaceKPZ/Polymer/LandscapeAllCuts.lean) |
+| LANDSCAPE | Conditional | Existence and identification along the selected route use the checked AIRSTAB proof and assume AHCHAR to obtain the canonical sheet limit. Uniqueness follows from the metric law. [LandscapeAllCuts.lean](HalfSpaceKPZ/Polymer/LandscapeAllCuts.lean) |
 | OY | Checked for manuscript inputs | Multipath, fixed-duration ranked/SHE coupling, and comparisons used in SHEET. A separate growing-depth entrance estimate remains open. [OConnellYorFixedPinRankedCoupling.lean](HalfSpaceKPZ/Polymer/OConnellYorFixedPinRankedCoupling.lean) · [LandscapeNeighborGapLawLimit.lean](HalfSpaceKPZ/Polymer/LandscapeNeighborGapLawLimit.lean) |
 | FLINE | Checked | Compact-open tightness of the actual scaled full ranked ensemble. [KPZScaledRankTightnessInduction.lean](HalfSpaceKPZ/Polymer/KPZScaledRankTightnessInduction.lean) |
 | GIBBSLIMIT | Checked | Strict order and hard consecutive-block Gibbs identities for each weak limit. [KPZRankedConvergenceFromInitialProfiles.lean](HalfSpaceKPZ/Polymer/KPZRankedConvergenceFromInitialProfiles.lean) · [KPZHardAiryIdentification.lean](HalfSpaceKPZ/Polymer/KPZHardAiryIdentification.lean) |
 | TOPDECAY | Checked | Parabolic probability bound and exact restored top marginal of every weak limit. [KPZAggarwalHuangConvergence.lean](HalfSpaceKPZ/Polymer/KPZAggarwalHuangConvergence.lean) |
 | FLINELIMIT | Conditional | AHCHAR, using FLINE, GIBBSLIMIT and TOPDECAY. [KPZAggarwalHuangConvergence.lean](HalfSpaceKPZ/Polymer/KPZAggarwalHuangConvergence.lean) |
 | FIXMARG | Conditional | AHCHAR through projection of FLINELIMIT to rank zero. [KPZAggarwalHuangConvergence.lean](HalfSpaceKPZ/Polymer/KPZAggarwalHuangConvergence.lean) |
-| SHEET | Conditional | AIRSTAB and AHCHAR identify every full-space unit-sheet cluster. [LandscapeUnitSheetFromAiryReference.lean](HalfSpaceKPZ/Polymer/LandscapeUnitSheetFromAiryReference.lean) · [LandscapeUnitSheetGeometricLimit.lean](HalfSpaceKPZ/Polymer/LandscapeUnitSheetGeometricLimit.lean) |
+| SHEET | Conditional | The checked AIRSTAB proof and AHCHAR identify every full-space unit-sheet cluster. [LandscapeUnitSheetFromAiryReference.lean](HalfSpaceKPZ/Polymer/LandscapeUnitSheetFromAiryReference.lean) · [LandscapeUnitSheetGeometricLimit.lean](HalfSpaceKPZ/Polymer/LandscapeUnitSheetGeometricLimit.lean) |
 | TMOD | Checked for manuscript ranges | Spatial and temporal estimates yield compact-open tightness of all four endpoints. [LandscapeCompactOpenTightness.lean](HalfSpaceKPZ/Polymer/LandscapeCompactOpenTightness.lean) |
-| MAXCOMP | Conditional for canonical identification | Metric composition and independence of disjoint slabs are checked for subsequential limits. The canonical sheet laws use AIRSTAB and AHCHAR. [LandscapeAllCuts.lean](HalfSpaceKPZ/Polymer/LandscapeAllCuts.lean) |
-| FULL4 | Conditional | AIRSTAB and AHCHAR through SHEET, compact-open tightness, and the landscape metric law. [LandscapeFullLimit.lean](HalfSpaceKPZ/Polymer/LandscapeFullLimit.lean) · [KPZTheorem13.lean](HalfSpaceKPZ/Polymer/KPZTheorem13.lean) |
+| MAXCOMP | Conditional for canonical identification | Metric composition and independence of disjoint slabs are checked for subsequential limits. The canonical sheet laws use the checked AIRSTAB proof and assume AHCHAR. [LandscapeAllCuts.lean](HalfSpaceKPZ/Polymer/LandscapeAllCuts.lean) |
+| FULL4 | Conditional | AHCHAR through SHEET, compact-open tightness, and the landscape metric law. [LandscapeFullLimit.lean](HalfSpaceKPZ/Polymer/LandscapeFullLimit.lean) · [KPZTheorem13.lean](HalfSpaceKPZ/Polymer/KPZTheorem13.lean) |
 | BULK | Checked | Local uniform half/full comparison in probability on the original common noise. [BulkComparisonLimit.lean](HalfSpaceKPZ/Polymer/BulkComparisonLimit.lean) · [PolymerShiftApplications.lean](HalfSpaceKPZ/Polymer/PolymerShiftApplications.lean) |
 | AVOID | Checked | Boundary-avoiding contribution and its one-point limit. [AvoidingPhaseFromCrossover.lean](HalfSpaceKPZ/Polymer/AvoidingPhaseFromCrossover.lean) |
 | TOUCH | Checked | Boundary-touching Gaussian limit via the shift and wall laws. [TouchingPhaseLimit.lean](HalfSpaceKPZ/Polymer/TouchingPhaseLimit.lean) |
@@ -434,10 +436,10 @@ Lean also checks the top-path recognition argument in `eq_parabolicAiryRankedPat
 
 - **T13.** Translate the spatial window in the full-space comparison field back to zero in law, apply FULL4, and use BULK and compact-open Slutsky. This step needs the joint comparison in the same noise for each $T$.
 
-**T13 is checked under AIRSTAB and AHCHAR.** `theorem1_3_of_airySheetStabilization_and_aggarwalHuang` derives FLINELIMIT internally from the checked FLINE, GIBBSLIMIT, and TOPDECAY results. It proves `BulkKPZConvergenceToLandscape` for the exact moving-parameter Robin field and yields the characterized Airy sheet and directed landscape laws. [KPZTheorem13.lean](HalfSpaceKPZ/Polymer/KPZTheorem13.lean)
+**T13 is checked under AHCHAR.** `theorem1_3_of_aggarwalHuang` uses the checked AIRSTAB proof and derives FLINELIMIT from AHCHAR and the checked FLINE, GIBBSLIMIT, and TOPDECAY results. It proves `BulkKPZConvergenceToLandscape` for the exact moving-parameter Robin field and yields the characterized Airy sheet and directed landscape laws. [KPZTheorem13.lean](HalfSpaceKPZ/Polymer/KPZTheorem13.lean)
 
 
-[`Polymer.BulkComparisonLimit`](HalfSpaceKPZ/Polymer/BulkComparisonLimit.lean) checks the compact-open comparison for the exact clipped rescaled fields in (1.5), conditional on `BulkReferenceLimits` for each comparison region. Lean then checks transfer of the translated full-space field law by the common-noise compact-open comparison. [`Polymer.BulkReferenceFromCrossover`](HalfSpaceKPZ/Polymer/BulkReferenceFromCrossover.lean) supplies the exact reference strip probability conditional on `FullSHEAiryCrossoverLaw`. [`Polymer.BulkTouchingRatio`](HalfSpaceKPZ/Polymer/BulkTouchingRatio.lean) checks the reference ratio limit using that law, the anchored tower premise, and the upper-tail conclusion `RobinWallUpperTightness` of Proposition 3.2. The audited `exists_bulkReferenceLimits_of_crossoverLaw_and_upper` supplies the reference limits from the checked tower law and leaves the scalar crossover and Robin upper bound. The proof checks the clipped Robin parameter and the exact spatial penalty $\beta_T^2T^{1/3}/[4(B+1)]$. The audited `theorem1_3_of_crossoverLaw_wallLaw_stoppedGibbs_and_rationalSheet` gives the exact real-time reduction. The later reduction uses the verified scalar crossover, integrated wall law and finite-grid domination for the Robin upper estimate. The SHEET proof gives the remaining joint rational finite-dimensional convergence under AIRSTAB and AHCHAR. [KPZBulkTheorem.lean](HalfSpaceKPZ/Polymer/KPZBulkTheorem.lean)
+[`Polymer.BulkComparisonLimit`](HalfSpaceKPZ/Polymer/BulkComparisonLimit.lean) checks the compact-open comparison for the exact clipped rescaled fields in (1.5), conditional on `BulkReferenceLimits` for each comparison region. Lean then checks transfer of the translated full-space field law by the common-noise compact-open comparison. [`Polymer.BulkReferenceFromCrossover`](HalfSpaceKPZ/Polymer/BulkReferenceFromCrossover.lean) supplies the exact reference strip probability conditional on `FullSHEAiryCrossoverLaw`. [`Polymer.BulkTouchingRatio`](HalfSpaceKPZ/Polymer/BulkTouchingRatio.lean) checks the reference ratio limit using that law, the anchored tower premise, and the upper-tail conclusion `RobinWallUpperTightness` of Proposition 3.2. The audited `exists_bulkReferenceLimits_of_crossoverLaw_and_upper` supplies the reference limits from the checked tower law and leaves the scalar crossover and Robin upper bound. The proof checks the clipped Robin parameter and the exact spatial penalty $\beta_T^2T^{1/3}/[4(B+1)]$. The audited `theorem1_3_of_crossoverLaw_wallLaw_stoppedGibbs_and_rationalSheet` gives the exact real-time reduction. The later reduction uses the verified scalar crossover, integrated wall law and finite-grid domination for the Robin upper estimate. The SHEET proof uses the checked AIRSTAB proof and AHCHAR to obtain joint rational finite-dimensional convergence. [KPZBulkTheorem.lean](HalfSpaceKPZ/Polymer/KPZBulkTheorem.lean)
 
 [`Polymer.AvoidingPhaseFromCrossover`](HalfSpaceKPZ/Polymer/AvoidingPhaseFromCrossover.lean) checks AVOID along all moving durations tending to a positive finite macroscopic time, including the exact $(t_\ast/2)^{1/3}$ factor. The verified crossover law supplies both the full-space height limit and convergence of the strictly positive path probability. **AVOID is covered.**
 
@@ -483,8 +485,8 @@ The local checkout contains the following candidate foundations. These are modul
 1. **Pin the statement and basic objects.** Resolve the expanding-domain formulation and normalize the white noise, heat kernels, Tracy–Widom law and landscape. Organize early proofs around LIMIT, BROWNIAN and LATTICE.
 2. **Build the common models.** Prove SHE, REG and the required positivity, then JOINT. In parallel as mathematical workstreams, prove the finite path swaps and the discrete gRSK/anchor identities. JOINT plus the discrete inputs unlocks SHIFT and the continuum crossing lemmas.
 3. **Build the one-point and path inputs.** Work on INTEGRATED, STAT and the quantitative full-space estimates. UPPER needs the half-space Gibbs branch. BOUND instead needs stationary Brownian increments and half-Brownian tightness. AVOID, TOUCH and MIX give a natural first end-to-end milestone for T14.
-4. **Check T13 under the deferred results.** AIRSTAB gives the reference sheet. AHCHAR and the checked FLINE, GIBBSLIMIT, and TOPDECAY results give the ranked convergence for FULL4. The checked bulk comparison gives T13.
-5. **Discharge the deferred hypotheses.** Prove AIRSTAB and AHCHAR to remove the two literature hypotheses from T13.
+4. **Check T13 under AHCHAR.** The checked AIRSTAB proof gives the reference sheet. AHCHAR and the checked FLINE, GIBBSLIMIT, and TOPDECAY results give the ranked convergence for FULL4. The checked bulk comparison gives T13.
+5. **Discharge AHCHAR.** Prove the Aggarwal–Huang characterization to remove the remaining literature hypothesis from T13.
 
 [acq]: https://arxiv.org/abs/1003.0443
 [ajras]: https://arxiv.org/abs/2208.11255
@@ -506,6 +508,7 @@ The local checkout contains the following candidate foundations. These are modul
 [dm]: https://arxiv.org/abs/2002.00684
 [dov]: https://arxiv.org/abs/1812.00309
 [ds]: https://arxiv.org/html/2506.07939v2
+[dv]: https://arxiv.org/abs/1812.00311
 [dz]: https://arxiv.org/abs/2205.05670
 [gt]: https://arxiv.org/abs/2410.01653
 [lou]: https://arxiv.org/abs/2610.37694

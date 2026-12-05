@@ -57,37 +57,45 @@ private theorem brownianRectangleClock_bounds_canonicalAtDepth_aux (g : ℕ → 
 private abbrev RectangleClockSamples (I : Type*) :=
   (((ℕ → C(ℝ,ℝ)) × C(ℝ × ℝ,ℝ)) × (I → ℕ → ℝ))
 
-/-- The actual Brownian rectangle clocks are ordered in the source at each
-common target, including the convention outside the rectangle's time range. -/
-theorem brownianRectangleRightmostClocks_mono_source {a b y : ℝ} (hab : a ≤ b) (n : ℕ)
-    (f : ℕ → C(ℝ,ℝ)) : brownianRectangleRightmostClocks a y n f ≤ brownianRectangleRightmostClocks b y n f := by
+/-- Moving either endpoint forward moves the rightmost reverse clocks
+forward, including the constant clocks used for an empty interval. -/
+theorem brownianRectangleRightmostClocks_mono_endpoints {a b y z : ℝ}
+    (hab : a ≤ b) (hyz : y ≤ z) (n : ℕ) (f : ℕ → C(ℝ,ℝ)) :
+    brownianRectangleRightmostClocks a y n f ≤ brownianRectangleRightmostClocks b z n f := by
   have hs : standardAiryEdgeBrownianSource a n ≤ standardAiryEdgeBrownianSource b n :=
     sub_le_sub_right hab _
-  by_cases hB : standardAiryEdgeBrownianSource b n ≤ y
-  · have hA := hs.trans hB
-    intro r
-    simp only [brownianRectangleRightmostClocks, dite_eq_left hA, dite_eq_left hB]
-    exact (rightmostLineEnsembleGeodesic_mono_endpoints f 0 n hA hB hs le_rfl) _
-  · by_cases hA : standardAiryEdgeBrownianSource a n ≤ y
-    · intro r
-      simp only [brownianRectangleRightmostClocks, dite_eq_left hA, dite_eq_right hB]
-      have hP := (isGreatest_rightmostLineEnsembleGeodesic f 0 n hA).1.1
-      exact ((antitone_lineEnsembleReverseJumpTimes hP.1) (Nat.zero_le r)).trans_eq
-        (lineEnsembleReverseJumpTimes_zero hP)
-    · intro r
-      simp only [brownianRectangleRightmostClocks, dite_eq_right hA, dite_eq_right hB, le_rfl]
+  intro r
+  by_cases hA : standardAiryEdgeBrownianSource a n ≤ y
+  · by_cases hB : standardAiryEdgeBrownianSource b n ≤ z
+    · simp only [brownianRectangleRightmostClocks,dite_eq_left hA,dite_eq_left hB]
+      exact (rightmostLineEnsembleGeodesic_mono_endpoints f 0 n hA hB hs hyz) _
+    · simp only [brownianRectangleRightmostClocks,dite_eq_left hA,dite_eq_right hB]
+      have hp := (isGreatest_rightmostLineEnsembleGeodesic f 0 n hA).1.1
+      exact ((antitone_lineEnsembleReverseJumpTimes hp.1 (Nat.zero_le r)).trans_eq
+        (lineEnsembleReverseJumpTimes_zero hp)).trans hyz
+  · by_cases hB : standardAiryEdgeBrownianSource b n ≤ z
+    · simp only [brownianRectangleRightmostClocks,dite_eq_right hA,dite_eq_left hB]
+      have hp := (isGreatest_rightmostLineEnsembleGeodesic f 0 n hB).1.1
+      rw [lineEnsembleReverseJumpTimes]
+      exact ((le_of_not_ge hA).trans hs).trans (hp.2.1.symm.trans_le (hp.1 (Fin.zero_le _)))
+    · simpa only [brownianRectangleRightmostClocks,dite_eq_right hA,dite_eq_right hB] using hyz
 
-/-- Source ordering persists in every joint Brownian rectangle clock limit. -/
-theorem ae_brownianRectangleRightmostClocks_mono_sources_of_limit
+/-- At a fixed target the clock vector is monotone in the source. -/
+theorem brownianRectangleRightmostClocks_mono_source {a b y : ℝ} (hab : a ≤ b) (n : ℕ)
+    (f : ℕ → C(ℝ,ℝ)) : brownianRectangleRightmostClocks a y n f ≤ brownianRectangleRightmostClocks b y n f :=
+  brownianRectangleRightmostClocks_mono_endpoints hab le_rfl n f
+
+/-- Endpoint ordering persists in every joint Brownian rectangle clock limit. -/
+theorem ae_brownianRectangleRightmostClocks_mono_endpoints_of_limit
     {I : Type*} [Countable I] (s t : I → ℝ) (d : ℕ → ℕ)
     {ν : ℕ → ProbabilityMeasure ((ℕ → C(ℝ,ℝ)) × C(ℝ × ℝ,ℝ))}
     {π : ProbabilityMeasure (((ℕ → C(ℝ,ℝ)) × C(ℝ × ℝ,ℝ)) × (I → ℕ → ℝ))}
     (hπ : Tendsto (fun n ↦ (ν n).map (fun p ↦ (p,
       fun i ↦ brownianRectangleRightmostClocks (s i) (t i) (d n) p.1))) atTop (𝓝 π)) :
-    ∀ᵐ p ∂π.toMeasure, ∀ i j : I, s i ≤ s j → t i = t j → p.2 i ≤ p.2 j := by
+    ∀ᵐ p ∂π.toMeasure, ∀ i j : I, s i ≤ s j → t i ≤ t j → p.2 i ≤ p.2 j := by
   have hOne (i j : I) (r : ℕ) : ∀ᵐ p ∂π.toMeasure,
-      s i ≤ s j → t i = t j → p.2 i r ≤ p.2 j r := by
-    by_cases h : s i ≤ s j ∧ t i = t j
+      s i ≤ s j → t i ≤ t j → p.2 i r ≤ p.2 j r := by
+    by_cases h : s i ≤ s j ∧ t i ≤ t j
     · let X := RectangleClockSamples I
       let E : Set X := {p | p.2 j r < p.2 i r}
       have cCoord (a : I) : Continuous (fun p : X ↦ p.2 a r) :=
@@ -104,8 +112,7 @@ theorem ae_brownianRectangleRightmostClocks_mono_sources_of_limit
         intro p hp
         change brownianRectangleRightmostClocks (s j) (t j) (d n) p.1 r <
           brownianRectangleRightmostClocks (s i) (t i) (d n) p.1 r at hp
-        rw [h.2] at hp
-        exact hp.not_ge (brownianRectangleRightmostClocks_mono_source h.1 (d n) p.1 r)
+        exact hp.not_ge (brownianRectangleRightmostClocks_mono_endpoints h.1 h.2 (d n) p.1 r)
       have hNull : π.toMeasure E = 0 := by
         apply le_antisymm _ zero_le
         have h := ProbabilityMeasure.le_liminf_measure_open_of_tendsto hπ cE
@@ -115,6 +122,17 @@ theorem ae_brownianRectangleRightmostClocks_mono_sources_of_limit
     · exact ae_of_all _ fun _ h₀ h₁ ↦ (h ⟨h₀,h₁⟩).elim
   filter_upwards [ae_all_iff.mpr fun i ↦ ae_all_iff.mpr fun j ↦ ae_all_iff.mpr (hOne i j)] with p hp
   exact fun i j hs ht r ↦ hp i j r hs ht
+
+/-- Source ordering persists in every joint Brownian rectangle clock limit. -/
+theorem ae_brownianRectangleRightmostClocks_mono_sources_of_limit
+    {I : Type*} [Countable I] (s t : I → ℝ) (d : ℕ → ℕ)
+    {ν : ℕ → ProbabilityMeasure ((ℕ → C(ℝ,ℝ)) × C(ℝ × ℝ,ℝ))}
+    {π : ProbabilityMeasure (((ℕ → C(ℝ,ℝ)) × C(ℝ × ℝ,ℝ)) × (I → ℕ → ℝ))}
+    (hπ : Tendsto (fun n ↦ (ν n).map (fun p ↦ (p,
+      fun i ↦ brownianRectangleRightmostClocks (s i) (t i) (d n) p.1))) atTop (𝓝 π)) :
+    ∀ᵐ p ∂π.toMeasure, ∀ i j : I, s i ≤ s j → t i = t j → p.2 i ≤ p.2 j :=
+  (ae_brownianRectangleRightmostClocks_mono_endpoints_of_limit s t d hπ).mono fun _ h i j hs ht ↦
+    h i j hs ht.le
 
 /-- The fixed-depth comparison holds on every actual weak joint clock
 limit with the canonical Airy ranked marginal. Only strict inequalities

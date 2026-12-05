@@ -36,20 +36,19 @@ private theorem measureReal_event_mul_le_integral_pow_count {Ω : Type*} [Measur
   have h := integral_mono ((integrable_const (z^i)).indicator mS) hB hPoint
   rwa [integral_indicator mS,integral_const,smul_eq_mul,measureReal_restrict_apply_univ] at h
 
-private theorem finiteHermiteRankTail_bounds (n rank : ℕ) (hr : rank < n+1) (s b z w : ℝ)
+private theorem finiteHermiteRankTail_le_pgf (n rank : ℕ) (hr : rank < n+1) (s b z w : ℝ)
     (hz₀ : 0 ≤ z) (hz₁ : z ≤ 1) (hw : 1 ≤ w) :
     let T (_ : Fin 1) := s
     let ht : StrictMono T := fun a h hh ↦ (hh.ne (Subsingleton.elim a h)).elim
     let ρ := hermiteSoftEdgeRankedLaw n T ht id (fun _ : Fin 1 ↦ rank)
     let E := Iic (fun _ : Fin 1 ↦ b)
-    let A := hermiteUpperRayCovariance (n+1) (hermiteSoftEdgePosition (n+1) b)
-    ((ρ : Measure _).real E)*z^rank ≤ Real.exp ((z-1)*A.trace) ∧
-    ((ρ : Measure _).real Eᶜ)*w^(rank+1) ≤ Real.exp ((w-1)*A.trace) := by
-  intro T ht ρ E A
+    let b₀ := hermiteSoftEdgePosition (n+1) b
+    let ν := noncollidingOUStationaryLaw (n+1)
+    ((ρ : Measure _).real E)*z^rank ≤ (∫ x, z^(configurationAboveCount x b₀) ∂ν) ∧
+    ((ρ : Measure _).real Eᶜ)*w^(rank+1) ≤ (∫ x, w^(configurationAboveCount x b₀) ∂ν) := by
+  intro T ht ρ E b₀ ν
   let q := hermiteSoftEdgeCorrelations n T ht
   let μ := noncollidingOUChain (n+1) q
-  let ν := noncollidingOUStationaryLaw (n+1)
-  let b₀ := hermiteSoftEdgePosition (n+1) b
   let V (x : Fin (n+1) → ℝ) := configurationAboveCount x b₀
   let map0 (ω : ℕ → Fin (n+1) → ℝ) := ω 0
   let C : Set (Fin (n+1) → ℝ) := {x | V x ≤ rank}
@@ -98,19 +97,19 @@ private theorem finiteHermiteRankTail_bounds (n rank : ℕ) (hr : rank < n+1) (s
     (zero_le_one.trans hw) (fun x hx ↦ by
       have hx' : ¬V x ≤ rank := hx
       exact pow_le_pow_right₀ hw (by omega))
-  exact ⟨hL.trans (noncollidingOUStationaryLaw_upperRay_pgf_le (n+1) b₀ z hz₀),
-    hU.trans (noncollidingOUStationaryLaw_upperRay_pgf_le (n+1) b₀ w (zero_le_one.trans hw))⟩
+  exact ⟨hL,hU⟩
 
-/-- The one-time ranked Airy law has both Chernoff tails in terms of the
-actual Airy trace above the queried cutoff, at arbitrary admissible tilts. -/
-theorem airyRankedProcessLaw_oneTime_tilt_tail_trace (rank : ℕ) (s b z w : ℝ)
-    (hz₀ : 0 ≤ z) (hz₁ : z ≤ 1) (hw : 1 ≤ w) :
-    let A := ∫ x in Ioi b, airyKernel x x
-    (airyRankedProcessLaw.real {x | x (rank,s) ≤ b})*z^rank ≤
-      Real.exp ((z-1)*A) ∧
-    (airyRankedProcessLaw.real {x | b < x (rank,s)})*w^(rank+1) ≤
-      Real.exp ((w-1)*A) := by
-  intro A
+/-- Upper bounds for the finite stationary count generating functions
+give the corresponding tilted bounds for the one-time Airy ranks. -/
+theorem airyRankedProcessLaw_oneTime_tilt_tail_of_stationary_bounds (rank : ℕ) (s b z w : ℝ)
+    (hz₀ : 0 ≤ z) (hz₁ : z ≤ 1) (hw : 1 ≤ w)
+    (L U : ℕ → ℝ) (l u : ℝ) (hL : Tendsto L atTop (𝓝 l)) (hU : Tendsto U atTop (𝓝 u))
+    (hLower : ∀ᶠ n in atTop, (∫ x, z^(configurationAboveCount x (hermiteSoftEdgePosition (n+1) b))
+      ∂noncollidingOUStationaryLaw (n+1)) ≤ L n)
+    (hUpper : ∀ᶠ n in atTop, (∫ x, w^(configurationAboveCount x (hermiteSoftEdgePosition (n+1) b))
+      ∂noncollidingOUStationaryLaw (n+1)) ≤ U n) :
+    (airyRankedProcessLaw.real {x | x (rank,s) ≤ b})*z^rank ≤ l ∧
+    (airyRankedProcessLaw.real {x | b < x (rank,s)})*w^(rank+1) ≤ u := by
   let T (_ : Fin 1) := s
   have ht : StrictMono T := fun a h hh ↦ (hh.ne (Subsingleton.elim a h)).elim
   let ρ := airyRankedFiniteLaw T ht id (fun _ : Fin 1 ↦ rank)
@@ -138,15 +137,28 @@ theorem airyRankedProcessLaw_oneTime_tilt_tail_trace (rank : ℕ) (s b z w : ℝ
   have h1 : Tendsto (fun n ↦ (ρn n : Measure _).real Eᶜ) atTop (𝓝 ((ρ : Measure _).real Eᶜ)) := by
     have h := h0.const_sub 1
     simpa only [measureReal_compl mE,probReal_univ] using h
-  have hTrace := tendsto_hermiteUpperRayCovariance_trace s b
-  have hAE := (eventually_ge_atTop rank).mono (fun n hn ↦ finiteHermiteRankTail_bounds n rank
+  have hAE := (eventually_ge_atTop rank).mono (fun n hn ↦ finiteHermiteRankTail_le_pgf n rank
     (Nat.lt_succ_of_le hn) s b z w hz₀ hz₁ hw)
-  have hl := hAE.mono fun _ h ↦ h.1
-  have hr := hAE.mono fun _ h ↦ h.2
-  exact ⟨le_of_tendsto_of_tendsto (h0.mul_const _) (Real.continuous_exp.continuousAt.tendsto.comp
-      (hTrace.const_mul (z-1))) hl,
-    le_of_tendsto_of_tendsto (h1.mul_const _) (Real.continuous_exp.continuousAt.tendsto.comp
-      (hTrace.const_mul (w-1))) hr⟩
+  have hl := (hAE.and hLower).mono fun _ h ↦ h.1.1.trans h.2
+  have hr := (hAE.and hUpper).mono fun _ h ↦ h.1.2.trans h.2
+  exact ⟨le_of_tendsto_of_tendsto (h0.mul_const _) hL hl,
+    le_of_tendsto_of_tendsto (h1.mul_const _) hU hr⟩
+
+/-- The one-time ranked Airy law has both Chernoff tails in terms of the
+actual Airy trace above the queried cutoff, at arbitrary admissible tilts. -/
+theorem airyRankedProcessLaw_oneTime_tilt_tail_trace (rank : ℕ) (s b z w : ℝ)
+    (hz₀ : 0 ≤ z) (hz₁ : z ≤ 1) (hw : 1 ≤ w) :
+    let A := ∫ x in Ioi b, airyKernel x x
+    (airyRankedProcessLaw.real {x | x (rank,s) ≤ b})*z^rank ≤
+      Real.exp ((z-1)*A) ∧
+    (airyRankedProcessLaw.real {x | b < x (rank,s)})*w^(rank+1) ≤
+      Real.exp ((w-1)*A) := by
+  intro A
+  have hTrace := tendsto_hermiteUpperRayCovariance_trace s b
+  exact airyRankedProcessLaw_oneTime_tilt_tail_of_stationary_bounds rank s b z w hz₀ hz₁ hw
+    _ _ _ _ ((hTrace.const_mul (z-1)).rexp) ((hTrace.const_mul (w-1)).rexp)
+    (Eventually.of_forall fun n ↦ noncollidingOUStationaryLaw_upperRay_pgf_le (n+1) _ z hz₀)
+    (Eventually.of_forall fun n ↦ noncollidingOUStationaryLaw_upperRay_pgf_le (n+1) _ w (zero_le_one.trans hw))
 
 /-- The one-time ranked Airy law has Chernoff tails at tilts one half and two. -/
 theorem airyRankedProcessLaw_oneTime_tail_trace (rank : ℕ) (s b : ℝ) :

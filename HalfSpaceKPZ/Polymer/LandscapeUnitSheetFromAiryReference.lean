@@ -3,6 +3,7 @@ module
 public import HalfSpaceKPZ.Polymer.LandscapeUnitSheetRankedCoupling
 public import HalfSpaceKPZ.Polymer.LandscapeUnitSheetRowTails
 public import HalfSpaceKPZ.Polymer.LandscapeNeighborGapLawLimit
+public import HalfSpaceKPZ.Polymer.AirySheetStabilization
 
 /-! # Geometric sheet identification from ranked convergence and an Airy reference -/
 
@@ -13,14 +14,6 @@ open Filter MeasureTheory ProbabilityTheory Set
 open scoped Topology
 
 namespace HalfSpaceKPZ.Polymer
-
-/-- The DOV Airy sheet stabilization identity in its coupled form. The
-continuous, diagonally stationary sheet has the Airy top line as its zero-source
-row, and the characteristic last-passage differences eventually equal its
-increments for every positive rational source and rational endpoint pair. -/
-@[expose] def AirySheetStabilization : Prop :=
-  ∃ σ : ProbabilityMeasure C(ℝ × ℝ,ℝ),
-    IsParabolicAirySheetLawRelativeTo parabolicAiryRankedPathLaw σ.toMeasure
 
 /-- The reference geometric Airy sheet has the canonical ranked margin
 and the exact centered one-point laws in its positive source rows. -/

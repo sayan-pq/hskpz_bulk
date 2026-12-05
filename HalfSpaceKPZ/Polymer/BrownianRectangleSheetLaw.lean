@@ -502,6 +502,71 @@ theorem eventually_map_standardBrownianRectangleSheetLaw_grid_shift
     exact h.mono fun n hn ↦ by
       simpa only [neg_add_cancel_left] using hn.symm
 
+/-- Reversing time and active ranks preserves the law of every fixed grid
+of rectangle values under `(x,y) ↦ (-y,-x)`. -/
+theorem eventually_map_standardBrownianRectangleSheetLaw_grid_reverse
+    {ι : Type*} [Finite ι] (w : ι → ℝ × ℝ) :
+    ∀ᶠ n in atTop,
+      (standardBrownianRectangleSheetLaw n).map (fun f i ↦ f (-(w i).2,-(w i).1)) =
+        (standardBrownianRectangleSheetLaw n).map (fun f i ↦ f (w i)) := by
+  let B (i : ι) := max |(w i).1| |(w i).2|
+  obtain ⟨b,hb⟩ := (Set.finite_range B).bddAbove
+  let R := max b 0
+  have hR : 0 ≤ R := le_max_right _ _
+  filter_upwards [eventually_rectRawOrdered R hR] with n hOrd
+  let u : ℝ≥0 := (2*(rectBuffer n:ℝ)+rectN n).toNNReal
+  have hu : (u:ℝ) = 2*(rectBuffer n:ℝ)+rectN n := Real.coe_toNNReal _
+    (add_nonneg (mul_nonneg zero_le_two (NNReal.coe_nonneg _)) (rectN_pos n).le)
+  let Q := reversedBrownianRectangleDrivers n u
+  let E (f : C(ℝ×ℝ,ℝ)) (i : ι) := f (w i)
+  let H (f : C(ℝ×ℝ,ℝ)) (i : ι) := f (-(w i).2,-(w i).1)
+  have mE : Measurable E := .of_eval fun _ ↦ ContinuousMap.measurable_eval _
+  have mH : Measurable H := .of_eval fun _ ↦ ContinuousMap.measurable_eval _
+  have hP : H ∘ standardBrownianRectangleSheet n = E ∘ standardBrownianRectangleSheet n ∘ Q := by
+    funext p i
+    let x := (w i).1
+    let y := (w i).2
+    let s := rectRawStart n x
+    let t := rectRawEnd n y
+    have hB : B i ≤ R := (hb (mem_range_self i)).trans (le_max_left _ _)
+    have hx : x ∈ Icc (-R) R := abs_le.mp ((le_max_left _ _).trans hB)
+    have hy : y ∈ Icc (-R) R := abs_le.mp ((le_max_right _ _).trans hB)
+    have hy' : -y ∈ Icc (-R) R := abs_le.mp (by rw [abs_neg]; exact (le_max_right _ _).trans hB)
+    have hs' : rectRawStart n (-y) = (u:ℝ)-t := by
+      rw [hOrd.1 _ hy',hu]
+      unfold t rectRawEnd
+      ring
+    have ht' : rectRawEnd n (-x) = (u:ℝ)-s := by
+      rw [hu,show s = (rectBuffer n:ℝ)+rectTimeScale n*x from hOrd.1 _ hx]
+      unfold rectRawEnd
+      ring
+    have hst : s ≤ t := hOrd.2 x hx y hy
+    have ht : t ≤ (u:ℝ) := sub_nonneg.mp (hs' ▸ (show 0 ≤ rectRawStart n (-y) from le_max_left _ _))
+    have hd : rectDuration n x y = t-s := max_eq_right (sub_nonneg.mpr hst)
+    have hd' : rectDuration n (-y) (-x) = t-s := by
+      unfold rectDuration
+      rw [hs',ht',show (u:ℝ)-s-((u:ℝ)-t) = t-s by ring,max_eq_right (sub_nonneg.mpr hst)]
+    change rectSpaceScale n * lineEnsembleLastPassage (brownianMelonDriverLines p) 0 n
+        (rectRawStart n (-y)) (rectRawStart n (-y)+rectDuration n (-y) (-x)) +
+        rectSlope n * rectDurationChart n (rectDuration n (-y) (-x)) + rectCenter n =
+      rectSpaceScale n * lineEnsembleLastPassage (brownianMelonDriverLines (Q p)) 0 n
+        s (s+rectDuration n x y) + rectSlope n * rectDurationChart n (rectDuration n x y) + rectCenter n
+    rw [hs',hd',hd,show (u:ℝ)-t+(t-s) = (u:ℝ)-s by ring,add_sub_cancel]
+    have hRev' := brownianMelonDriverLastPassage_reverseRectangle p n u
+      (s := (u:ℝ)-t) (t := (u:ℝ)-s) (sub_nonneg.mpr ht) (sub_le_sub_left hst _)
+      (sub_le_self _ (le_max_left _ _))
+    rw [sub_sub_cancel,sub_sub_cancel] at hRev'
+    rw [hRev']
+  apply ProbabilityMeasure.toMeasure_injective
+  simp only [ProbabilityMeasure.toMeasure_map]
+  change (brownianMelonDriverLaw.map (standardBrownianRectangleSheet n)).map H =
+    (brownianMelonDriverLaw.map (standardBrownianRectangleSheet n)).map E
+  rw [Measure.map_map mH (measurable_standardBrownianRectangleSheet n),
+    Measure.map_map mE (measurable_standardBrownianRectangleSheet n),hP]
+  change brownianMelonDriverLaw.map ((E ∘ standardBrownianRectangleSheet n) ∘ Q) = _
+  rw [← Measure.map_map (mE.comp (measurable_standardBrownianRectangleSheet n))
+    (measurable_reversedBrownianRectangleDrivers _ _),map_reversedBrownianRectangleDrivers_eq]
+
 private theorem tendsto_rectTopDurationPath_map (d : ℕ → C(ℝ,ℝ)) (g : C(ℝ,ℝ))
     (h : ∀ K : Set ℝ, IsCompact K → ∀ᶠ n in atTop, ∀ y ∈ K, rectDurationChart n (d n y) = g y) :
     Tendsto (fun n ↦ (standardAiryEdgeBrownianMelonLaw n).map (rectTopDurationPath n (d n)))

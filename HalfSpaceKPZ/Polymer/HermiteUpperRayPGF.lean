@@ -17,7 +17,7 @@ open scoped ENNReal
 namespace HalfSpaceKPZ.Polymer
 
 /-- The covariance of the Hermite modes restricted to an upper ray. -/
-def hermiteUpperRayCovariance (n : ℕ) (b : ℝ) : Matrix (Fin n) (Fin n) ℝ :=
+@[expose] def hermiteUpperRayCovariance (n : ℕ) (b : ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   finiteFeatureCovariance (volume.restrict (Ioi b)) (fun i : Fin n ↦ gaussianHermiteFunction i.val)
 
 theorem hermiteUpperRayCovariance_trace (n : ℕ) (b : ℝ) :

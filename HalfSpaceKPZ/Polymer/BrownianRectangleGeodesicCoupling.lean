@@ -13,6 +13,9 @@ open scoped Topology
 
 namespace HalfSpaceKPZ.Polymer
 
+/-- The source and terminal indices used for the countable Airy-sheet identities. -/
+abbrev BrownianRectangleRationalQuery := {q : ℚ // 0 < q} × ℚ
+
 set_option maxHeartbeats 800000 in
 /-- Any prescribed Brownian rectangle sheet cluster extends to a weak
 coupling with the corresponding countably many actual optimizing clocks.

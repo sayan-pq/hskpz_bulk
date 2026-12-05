@@ -606,6 +606,16 @@ public import HalfSpaceKPZ.Polymer.HermiteMaximumRankScale
 public import HalfSpaceKPZ.Probability.BrownianHardMidpointTilt
 public import HalfSpaceKPZ.Polymer.KPZHardTopLocalBrownian
 public import HalfSpaceKPZ.Polymer.AirySheetReferenceFromNeighborOverlap
+public import HalfSpaceKPZ.Polymer.AirySheetStabilization
+public import HalfSpaceKPZ.Polymer.AiryBridgeActivePrefixLowerBound
+public import HalfSpaceKPZ.Polymer.AiryBridgeActiveRankTail
+public import HalfSpaceKPZ.Polymer.AiryBridgeBoundaryLift
+public import HalfSpaceKPZ.Polymer.AiryBridgeClosePairs
+public import HalfSpaceKPZ.Polymer.AiryBridgeContinuousReadout
+public import HalfSpaceKPZ.Polymer.AiryBridgeGridGibbs
+public import HalfSpaceKPZ.Polymer.AiryBridgeTube
+public import HalfSpaceKPZ.Polymer.AiryIntervalRepulsion
+public import HalfSpaceKPZ.Polymer.AiryRankedCriticalModulus
 public import HalfSpaceKPZ.Polymer.BrownianMelonDeletionCompact
 public import HalfSpaceKPZ.Polymer.BrownianMelonSweepRetentionDeficit
 public import HalfSpaceKPZ.Polymer.BrownianMelonSweepFreezeBound

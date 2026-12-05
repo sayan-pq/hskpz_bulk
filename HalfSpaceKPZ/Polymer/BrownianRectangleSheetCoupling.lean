@@ -225,4 +225,35 @@ theorem map_airySheetDiagonalShift_of_standardBrownianRectangleJointLaw_tendsto
   simpa only [ProbabilityMeasure.toMeasure_map] using
     map_airySheetDiagonalShift_of_standardBrownianRectangleSheetLaw_tendsto hu h a
 
+/-- Reverse the two endpoint coordinates of a rectangle sheet. -/
+@[expose] def brownianRectangleSheetReverse (A : RectangleSheetPaths) : RectangleSheetPaths :=
+  A.comp ⟨fun w ↦ (-w.2,-w.1),by fun_prop⟩
+
+theorem continuous_brownianRectangleSheetReverse : Continuous brownianRectangleSheetReverse :=
+  ContinuousMap.continuous_precomp _
+
+/-- Brownian rectangle sheet limits retain time-reversal symmetry. -/
+theorem map_brownianRectangleSheetReverse_of_standardBrownianRectangleSheetLaw_tendsto
+    {u : ℕ → ℕ} (hu : Tendsto u atTop atTop)
+    {σ : ProbabilityMeasure RectangleSheetPaths}
+    (hσ : Tendsto (standardBrownianRectangleSheetLaw ∘ u) atTop (𝓝 σ)) :
+    σ.toMeasure.map brownianRectangleSheetReverse = σ.toMeasure := by
+  apply measure_eq_of_map_finset_eval_eq
+  intro s
+  let E (f : RectangleSheetPaths) (i : s) := f i.val
+  let H := E ∘ brownianRectangleSheetReverse
+  have cE : Continuous E := continuous_pi fun _ ↦ continuous_eval_const _
+  have cH : Continuous H := cE.comp continuous_brownianRectangleSheetReverse
+  have h₁ := ProbabilityMeasure.tendsto_map_of_tendsto_of_continuous _ σ hσ cH
+  have h₂ := ProbabilityMeasure.tendsto_map_of_tendsto_of_continuous _ σ hσ cE
+  have hEq : ∀ᶠ n in atTop, (standardBrownianRectangleSheetLaw (u n)).map H =
+      (standardBrownianRectangleSheetLaw (u n)).map E :=
+    hu.eventually (eventually_map_standardBrownianRectangleSheetLaw_grid_reverse (fun i : s ↦ i.val))
+  have h := tendsto_nhds_unique (h₁.congr' hEq) h₂
+  have hM := congrArg ProbabilityMeasure.toMeasure h
+  simp only [ProbabilityMeasure.toMeasure_map] at hM
+  change (σ.toMeasure.map brownianRectangleSheetReverse).map E = σ.toMeasure.map E
+  rw [Measure.map_map cE.measurable continuous_brownianRectangleSheetReverse.measurable]
+  exact hM
+
 end HalfSpaceKPZ.Polymer

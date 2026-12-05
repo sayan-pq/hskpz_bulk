@@ -153,6 +153,11 @@ theorem continuous_airyFourierMultiplier (a : ℝ) : Continuous (airyFourierMult
   unfold airyFourierMultiplier airyPhase
   fun_prop
 
+theorem continuous_airyFourierMultiplier_height (ξ : ℝ) :
+    Continuous (fun a ↦ airyFourierMultiplier a ξ) := by
+  unfold airyFourierMultiplier airyPhase
+  fun_prop
+
 /-- Shifting the real part of the contour gives an exact regularized Fourier
 formula, with the standard `2π` factor from the change of variables. -/
 theorem ofReal_airyAi_eq_fourier {a : ℝ} (ha : 0 < a) (x : ℝ) :

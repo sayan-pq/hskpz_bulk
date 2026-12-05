@@ -75,4 +75,14 @@ theorem theorem1_3_of_airySheetStabilization_and_aggarwalHuang
   filter_upwards [hX T,hR' (μ T/(T : ℝ)^(1/3:ℝ))] with ω hXω hRω e
   rw [hXω e,hRω (bulkClippedEndpoints T.property (β T) e)]
 
+/-- Theorem 1.3 with the Aggarwal–Huang characterization as the sole
+deferred input. The Airy sheet stabilization identity follows from DOV Theorem 6.3. -/
+theorem theorem1_3_of_aggarwalHuang
+    (hAH : AggarwalHuangParabolicCharacterization)
+    (R : ∀ α : ℝ, ContinuousSHEVersion (robinSHEKernelBound α) (Ici 0))
+    (β : Ioi (0 : ℝ) → ℝ) (hβ₀ : ∀ T, 0 < β T) (hβ : Tendsto β atTop atTop)
+    (μ : Ioi (0 : ℝ) → ℝ) (hμ : Tendsto (fun T ↦ max (-μ T) 0/β T) atTop (𝓝 0)) :
+    BulkKPZConvergenceToLandscape R β μ :=
+  theorem1_3_of_airySheetStabilization_and_aggarwalHuang airySheetStabilization hAH R β hβ₀ hβ μ hμ
+
 end HalfSpaceKPZ.Polymer

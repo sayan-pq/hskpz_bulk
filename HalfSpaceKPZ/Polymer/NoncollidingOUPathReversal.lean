@@ -13,90 +13,109 @@ open scoped ENNReal
 
 namespace HalfSpaceKPZ.Polymer
 
-private theorem ouStationaryWeight_mul_prod_transition_reversed {n m : ℕ} {ρ : ℝ}
-    (hρ : 0 < ρ) (hρ₁ : ρ < 1) (x : Fin (m+1) → Fin n → ℝ) :
+private theorem ouStationaryWeight_mul_prod_transition_reversed {n m : ℕ}
+    (r : Fin m → Ioo (0:ℝ) 1) (x : Fin (m+1) → Fin n → ℝ) :
     noncollidingOUStationaryWeight (x 0) *
-        (∏ j : Fin m, noncollidingOUTransitionDensity ρ (x j.castSucc) (x j.succ)) =
+        (∏ j : Fin m, noncollidingOUTransitionDensity (r j) (x j.castSucc) (x j.succ)) =
       noncollidingOUStationaryWeight (x (Fin.last m)) *
-        (∏ j : Fin m, noncollidingOUTransitionDensity ρ (x j.succ) (x j.castSucc)) := by
+        (∏ j : Fin m, noncollidingOUTransitionDensity (r j) (x j.succ) (x j.castSucc)) := by
   induction m with
   | zero => simp
   | succ m ih =>
-    let T := noncollidingOUTransitionDensity (n := n) ρ
+    let T (j : Fin (m+1)) := noncollidingOUTransitionDensity (n := n) (r j)
     let W := noncollidingOUStationaryWeight (n := n)
-    have h := ih (fun j : Fin (m+1) ↦ x j.castSucc)
+    have h := ih (fun j ↦ r j.castSucc) (fun j : Fin (m+1) ↦ x j.castSucc)
     simp only [Fin.castSucc_zero] at h
-    change W (x 0)*(∏ j : Fin (m+1), T (x j.castSucc) (x j.succ)) =
-      W (x (Fin.last (m+1)))*(∏ j : Fin (m+1), T (x j.succ) (x j.castSucc))
+    change W (x 0)*(∏ j : Fin (m+1), T j (x j.castSucc) (x j.succ)) =
+      W (x (Fin.last (m+1)))*(∏ j : Fin (m+1), T j (x j.succ) (x j.castSucc))
     rw [Fin.prod_univ_castSucc,Fin.prod_univ_castSucc,Fin.succ_last]
     simp only [← Fin.castSucc_succ]
-    change W (x 0)*((∏ j : Fin m, T (x j.castSucc.castSucc) (x j.succ.castSucc))*
-      T (x (Fin.last m).castSucc) (x (Fin.last (m+1)))) = _
+    change W (x 0)*((∏ j : Fin m, T j.castSucc (x j.castSucc.castSucc) (x j.succ.castSucc))*
+      T (Fin.last m) (x (Fin.last m).castSucc) (x (Fin.last (m+1)))) = _
     rw [← mul_assoc,h]
     let a := x (Fin.last m).castSucc
     let b := x (Fin.last (m+1))
-    let R := ∏ j : Fin m, T (x j.succ.castSucc) (x j.castSucc.castSucc)
-    change W a*R*T a b = W b*(R*T b a)
+    let R := ∏ j : Fin m, T j.castSucc (x j.succ.castSucc) (x j.castSucc.castSucc)
+    let t := Fin.last m
+    change W a*R*T t a b = W b*(R*T t b a)
     calc
-      _ = W a*T a b*R := by ring
-      _ = W b*T b a*R := by rw [noncollidingOUTransitionDensity_detailedBalance hρ hρ₁]
+      _ = W a*T t a b*R := by ring
+      _ = W b*T t b a*R := by
+        unfold T W
+        rw [noncollidingOUTransitionDensity_detailedBalance (r t).property.1 (r t).property.2]
       _ = _ := by ring
 
-/-- Detailed balance leaves the homogeneous finite path density unchanged
-when the configurations are read in reverse order. -/
-theorem noncollidingOUPathDensity_reverse {n m : ℕ} (ρ : Ioo (0:ℝ) 1)
+/-- Reading the configurations and their transition coefficients in
+reverse order preserves the finite OU path density. -/
+theorem noncollidingOUPathDensity_reverse_of_correlations {n m : ℕ}
+    (r s : ℕ → Ioo (0:ℝ) 1) (hrs : ∀ j : Fin m, s j.val = r j.rev.val)
     (x : Fin (m+1) → Fin n → ℝ) :
-    noncollidingOUPathDensity (fun _ ↦ ρ) (fun j ↦ x j.rev) =
-      noncollidingOUPathDensity (fun _ ↦ ρ) x := by
+    noncollidingOUPathDensity s (fun j ↦ x j.rev) = noncollidingOUPathDensity r x := by
   unfold noncollidingOUPathDensity
   rw [← noncollidingOUStationaryWeight_div_integral_eq_hermiteDet_sq,
     ← noncollidingOUStationaryWeight_div_integral_eq_hermiteDet_sq]
   simp only [Fin.rev_zero,Fin.rev_castSucc,Fin.rev_succ]
+  simp_rw [hrs]
   have hRev := Equiv.prod_comp Fin.revPerm (fun j : Fin m ↦
-    noncollidingOUTransitionDensity (ρ:ℝ) (x j.succ) (x j.castSucc))
+    noncollidingOUTransitionDensity (r j.val) (x j.succ) (x j.castSucc))
   simp only [Fin.revPerm_apply] at hRev
   rw [hRev]
   simp_rw [div_mul_eq_mul_div]
-  rw [ouStationaryWeight_mul_prod_transition_reversed ρ.property.1 ρ.property.2 x]
+  rw [ouStationaryWeight_mul_prod_transition_reversed (fun j ↦ r j.val) x]
 
-/-- The finite homogeneous OU prefix is invariant in law under reversal. -/
-theorem noncollidingOUChain_map_prefix_reverse (n m : ℕ) (ρ : Ioo (0:ℝ) 1) :
-    (noncollidingOUChain n (fun _ ↦ ρ)).map (fun x (j : Fin (m+1)) ↦ x j.rev.val) =
-      (noncollidingOUChain n (fun _ ↦ ρ)).map (fun x (j : Fin (m+1)) ↦ x j.val) := by
+/-- A finite OU chain with arbitrary step sizes reverses in law when
+its transition coefficients are also reversed. -/
+theorem noncollidingOUChain_map_prefix_reverse_of_correlations (n m : ℕ)
+    (r s : ℕ → Ioo (0:ℝ) 1) (hrs : ∀ j : Fin m, s j.val = r j.rev.val) :
+    (noncollidingOUChain n r).map (fun x (j : Fin (m+1)) ↦ x j.rev.val) =
+      (noncollidingOUChain n s).map (fun x (j : Fin (m+1)) ↦ x j.val) := by
   let X := Fin n → ℝ
   let P (x : ℕ → X) (j : Fin (m+1)) := x j.val
   let e := MeasurableEquiv.piCongrLeft (fun _ : Fin (m+1) ↦ X) Fin.revPerm
   let ν : Measure X := Measure.pi fun _ ↦ volume
-  let D (x : Fin (m+1) → X) := ENNReal.ofReal (noncollidingOUPathDensity (fun _ ↦ ρ) x)
+  let D (x : Fin (m+1) → X) := ENNReal.ofReal (noncollidingOUPathDensity s x)
   have me (x : Fin (m+1) → X) (j : Fin (m+1)) : e x j = x j.rev := by
     have h := MeasurableEquiv.piCongrLeft_apply_apply (Fin.revPerm : Fin (m+1) ≃ Fin (m+1))
       (β := fun _ : Fin (m+1) ↦ X) x (Fin.rev j)
     simpa only [e,Function.comp_apply,Fin.revPerm_apply,Fin.rev_rev] using h
   have hPres : MeasurePreserving e (Measure.pi fun _ : Fin (m+1) ↦ ν) (Measure.pi fun _ ↦ ν) :=
     measurePreserving_piCongrLeft (fun _ : Fin (m+1) ↦ ν) Fin.revPerm
-  have hD : Measurable D := (measurable_noncollidingOUPathDensity (fun _ ↦ ρ)).ennreal_ofReal
-  have hR (x : Fin (m+1) → X) : D (e x) = D x := by
+  have hD : Measurable D := (measurable_noncollidingOUPathDensity s).ennreal_ofReal
+  have hR (x : Fin (m+1) → X) : D (e x) = ENNReal.ofReal (noncollidingOUPathDensity r x) := by
     have he : e x = fun j ↦ x j.rev := funext (me x)
     unfold D
-    rw [he,noncollidingOUPathDensity_reverse]
+    rw [he,noncollidingOUPathDensity_reverse_of_correlations r s hrs]
   apply Measure.ext_of_lintegral
   intro f mf
-  let μ := noncollidingOUChain n (fun _ ↦ ρ)
   have mP : Measurable P := Measurable.of_eval fun _ ↦ measurable_pi_apply _
   have hRevF : (fun x : ℕ → X ↦ fun j : Fin (m+1) ↦ x j.rev.val) = e ∘ P := by
     funext x j
     exact (me (P x) j).symm
   rw [hRevF,lintegral_map mf (e.measurable.comp mP),lintegral_map mf mP]
-  change (∫⁻ x, (f ∘ e) (P x) ∂μ) = ∫⁻ x, f (P x) ∂μ
-  rw [lintegral_noncollidingOUChain_prefix n m (fun _ ↦ ρ) _ (mf.comp e.measurable),
-    lintegral_noncollidingOUChain_prefix n m (fun _ ↦ ρ) _ mf]
+  change (∫⁻ x, (f ∘ e) (P x) ∂(noncollidingOUChain n r)) = ∫⁻ x, f (P x) ∂(noncollidingOUChain n s)
+  rw [lintegral_noncollidingOUChain_prefix n m r _ (mf.comp e.measurable),
+    lintegral_noncollidingOUChain_prefix n m s _ mf]
   let G (x : Fin (m+1) → X) := D x*f x
   have mG : Measurable G := hD.mul mf
-  change (∫⁻ x, D x*f (e x) ∂(Measure.pi fun _ ↦ ν)) =
+  change (∫⁻ x, ENNReal.ofReal (noncollidingOUPathDensity r x)*f (e x) ∂(Measure.pi fun _ ↦ ν)) =
     ∫⁻ x, G x ∂(Measure.pi fun _ ↦ ν)
-  have hf (x : Fin (m+1) → X) : D x*f (e x) = G (e x) := by simp [G,hR]
+  have hf (x : Fin (m+1) → X) : ENNReal.ofReal (noncollidingOUPathDensity r x)*f (e x) = G (e x) := by simp [G,hR]
   simp_rw [hf]
   exact hPres.lintegral_comp mG
+
+/-- Detailed balance leaves the homogeneous finite path density unchanged
+when the configurations are read in reverse order. -/
+theorem noncollidingOUPathDensity_reverse {n m : ℕ} (ρ : Ioo (0:ℝ) 1)
+    (x : Fin (m+1) → Fin n → ℝ) :
+    noncollidingOUPathDensity (fun _ ↦ ρ) (fun j ↦ x j.rev) =
+      noncollidingOUPathDensity (fun _ ↦ ρ) x :=
+  noncollidingOUPathDensity_reverse_of_correlations _ _ (fun _ ↦ rfl) x
+
+/-- The finite homogeneous OU prefix is invariant in law under reversal. -/
+theorem noncollidingOUChain_map_prefix_reverse (n m : ℕ) (ρ : Ioo (0:ℝ) 1) :
+    (noncollidingOUChain n (fun _ ↦ ρ)).map (fun x (j : Fin (m+1)) ↦ x j.rev.val) =
+      (noncollidingOUChain n (fun _ ↦ ρ)).map (fun x (j : Fin (m+1)) ↦ x j.val) :=
+  noncollidingOUChain_map_prefix_reverse_of_correlations _ _ _ _ (fun _ ↦ rfl)
 
 /-- The final part of an OU path, indexed by distance back from time `m`. -/
 @[expose] def noncollidingOUBackwardPrefix (n m j : ℕ) (x : ℕ → Fin n → ℝ)

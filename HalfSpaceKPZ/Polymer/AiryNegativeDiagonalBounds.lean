@@ -182,28 +182,32 @@ private theorem monotoneOn_airyNegativeWeightedEnergy :
     obtain ⟨c,hc,hDeriv⟩ := hd t (interior_subset ht)
     rwa [hDeriv.deriv]
 
+private theorem antitoneOn_airyNegativeWeightedEnergy :
+    AntitoneOn (fun t : ℝ ↦ Real.exp ((1/3:ℝ)*t^(-3/2:ℝ))*airyNegativeModifiedEnergy t)
+      (Ici 1) := by
+  let U (u : ℝ) := Real.exp ((1/3:ℝ)*u^(-3/2:ℝ))*airyNegativeModifiedEnergy u
+  have hU (u : ℝ) (hu : u ∈ Ici 1) : ∃ c : ℝ, c ≤ 0 ∧ HasDerivAt U c u := by
+    have hp : 0 < u := zero_lt_one.trans_le hu
+    refine ⟨_,?_,(hasDerivAt_airyNegativeEnergyWeight (1/3) hp).mul
+      (hasDerivAt_airyNegativeModifiedEnergy hp)⟩
+    have hb := (abs_le.mp (abs_deriv_airyNegativeModifiedEnergy_le hu)).2
+    have hc := mul_le_mul_of_nonneg_left hb (Real.exp_nonneg ((1/3:ℝ)*u^(-3/2:ℝ)))
+    nlinarith only [hc]
+  apply antitoneOn_of_deriv_nonpos (convex_Ici _)
+  · exact fun u hu ↦ ((hU u hu).choose_spec.2).continuousAt.continuousWithinAt
+  · exact fun u hu ↦ ((hU u (interior_subset hu)).choose_spec.2).differentiableAt.differentiableWithinAt
+  · intro u hu
+    obtain ⟨c,hc,hd⟩ := hU u (interior_subset hu)
+    rwa [hd.deriv]
+
 private theorem airyNegativeModifiedEnergy_bounds {t : ℝ} (ht : 1 ≤ t) :
     exp (-(1/3:ℝ))*airyNegativeModifiedEnergy 1 ≤ airyNegativeModifiedEnergy t ∧
     airyNegativeModifiedEnergy t ≤ exp (1/3:ℝ)*airyNegativeModifiedEnergy 1 := by
   let Q := airyNegativeModifiedEnergy
   let L (u : ℝ) := Real.exp (-(1/3:ℝ)*u^(-3/2:ℝ))*Q u
   let U (u : ℝ) := Real.exp ((1/3:ℝ)*u^(-3/2:ℝ))*Q u
-  have hU (u : ℝ) (hu : u ∈ Icc 1 t) : ∃ c : ℝ, c ≤ 0 ∧ HasDerivAt U c u := by
-    have hp : 0 < u := zero_lt_one.trans_le hu.1
-    refine ⟨_,?_,(hasDerivAt_airyNegativeEnergyWeight (1/3) hp).mul
-      (hasDerivAt_airyNegativeModifiedEnergy hp)⟩
-    have hb := (abs_le.mp (abs_deriv_airyNegativeModifiedEnergy_le hu.1)).2
-    have hc := mul_le_mul_of_nonneg_left hb (Real.exp_nonneg ((1/3:ℝ)*u^(-3/2:ℝ)))
-    nlinarith only [hc]
-  have hUmono : AntitoneOn U (Icc 1 t) := by
-    apply antitoneOn_of_deriv_nonpos (convex_Icc _ _)
-    · exact fun u hu ↦ ((hU u hu).choose_spec.2).continuousAt.continuousWithinAt
-    · exact fun u hu ↦ ((hU u (interior_subset hu)).choose_spec.2).differentiableAt.differentiableWithinAt
-    · intro u hu
-      obtain ⟨c,hc,hd⟩ := hU u (interior_subset hu)
-      rwa [hd.deriv]
   have hLo := monotoneOn_airyNegativeWeightedEnergy (show (1:ℝ) ∈ Ici 1 from le_rfl) ht ht
-  have hHi := hUmono (show 1 ∈ Icc 1 t from ⟨le_rfl,ht⟩) (show t ∈ Icc 1 t from ⟨ht,le_rfl⟩) ht
+  have hHi := antitoneOn_airyNegativeWeightedEnergy (show (1:ℝ) ∈ Ici 1 from le_rfl) ht ht
   have hLt : L t ≤ Q t := by
     unfold L
     exact mul_le_of_le_one_left (airyNegativeModifiedEnergy_nonneg ht)
@@ -297,10 +301,12 @@ theorem exists_airyKernel_negative_trace_bounds :
     nlinarith only [hShort,hD',mul_nonneg hb.le (Real.sqrt_nonneg t)]
 
 
-/-- The negative Airy diagonal has a positive normalized limit. The
-numerical value of the limit is a separate normalization identity. -/
-theorem exists_tendsto_airyKernel_negative_diagonal_div_sqrt :
-    ∃ c : ℝ, 0 < c ∧ Tendsto (fun t : ℝ ↦ airyKernel (-t) (-t)/Real.sqrt t) atTop (𝓝 c) := by
+/-- The negative Airy diagonal has square-root growth with an inverse
+depth error. The value of the leading coefficient is fixed separately. -/
+theorem exists_tendsto_airyKernel_negative_diagonal_with_error :
+    ∃ c B : ℝ, 0 < c ∧ 0 ≤ B ∧
+      Tendsto (fun t : ℝ ↦ airyKernel (-t) (-t)/Real.sqrt t) atTop (𝓝 c) ∧
+      ∀ t ≥ 1, |t*(airyKernel (-t) (-t)-c*Real.sqrt t)| ≤ B := by
   let Q := airyNegativeModifiedEnergy
   let W (t : ℝ) := Real.exp (-(1/3:ℝ)*t^(-3/2:ℝ))*Q t
   let V (t : ℝ) := W (max 1 t)
@@ -340,12 +346,11 @@ theorem exists_tendsto_airyKernel_negative_diagonal_div_sqrt :
     rw [mul_comm (Real.exp _) (Q t),mul_assoc,← Real.exp_add]
     rw [show -(1/3:ℝ)*t^(-3/2:ℝ)+(1/3:ℝ)*t^(-3/2:ℝ) = 0 by ring,Real.exp_zero,mul_one]
   let E (t : ℝ) := (1/2:ℝ)*t^(-3/2:ℝ)*airyNegativePosition t*airyNegativeSlope t
-  have hE : Tendsto E atTop (𝓝 0) := by
-    let M := (4/3:ℝ)*Real.exp (1/3:ℝ)*Q 1
-    apply tendsto_zero_iff_norm_tendsto_zero.mpr
-    refine squeeze_zero' (Eventually.of_forall fun _ ↦ norm_nonneg _) ?_
-      (by simpa only [mul_zero] using hρ.const_mul (M/4))
-    filter_upwards [eventually_ge_atTop (1:ℝ)] with t ht
+  let M := (4/3:ℝ)*Real.exp (1/3:ℝ)*Q 1
+  let N := Real.exp (1/3:ℝ)*Q 1
+  have hN : 0 ≤ N := mul_nonneg (Real.exp_nonneg _) airyNegativeModifiedEnergy_one_pos.le
+  have hM : 0 ≤ M := by dsimp [M,Q]; positivity [airyNegativeModifiedEnergy_one_pos]
+  have hErrE (t : ℝ) (ht : 1 ≤ t) : ‖E t‖ ≤ (M/4)*t^(-3/2:ℝ) := by
     have ht' := zero_lt_one.trans_le ht
     have hR : airyNegativeScaledEnergy t ≤ M := by
       unfold M Q
@@ -356,15 +361,84 @@ theorem exists_tendsto_airyKernel_negative_diagonal_div_sqrt :
     have hP : |airyNegativePosition t*airyNegativeSlope t| ≤ M/2 :=
       (abs_airyNegative_product_le_half_energy ht').trans (div_le_div_of_nonneg_right hR (by norm_num))
     exact (mul_le_mul_of_nonneg_left hP (by positivity)).trans_eq (by ring)
+  have hE : Tendsto E atTop (𝓝 0) := by
+    apply tendsto_zero_iff_norm_tendsto_zero.mpr
+    exact squeeze_zero' (Eventually.of_forall fun _ ↦ norm_nonneg _)
+      ((eventually_ge_atTop (1:ℝ)).mono hErrE)
+      (by simpa only [mul_zero] using hρ.const_mul (M/4))
   have hR : Tendsto airyNegativeScaledEnergy atTop (𝓝 c) := by
     have h := hQ.add hE
     rw [add_zero] at h
     refine h.congr fun t ↦ ?_
     unfold Q airyNegativeModifiedEnergy E
     ring
-  refine ⟨c,hC,hR.congr' ?_⟩
-  filter_upwards [eventually_gt_atTop (0:ℝ)] with t ht
-  rw [airyKernel_negative_eq_scaledEnergy ht,← Real.sqrt_eq_rpow,mul_comm,
-    mul_div_cancel_right₀ _ (Real.sqrt_pos_of_pos ht).ne']
+  let B := N*Real.exp (1/3)/3+M/4
+  have hB : 0 ≤ B := by unfold B; positivity
+  refine ⟨c,B,hC,hB,hR.congr' ?_,?_⟩
+  · filter_upwards [eventually_gt_atTop (0:ℝ)] with t ht
+    rw [airyKernel_negative_eq_scaledEnergy ht,← Real.sqrt_eq_rpow,mul_comm,
+      mul_div_cancel_right₀ _ (Real.sqrt_pos_of_pos ht).ne']
+  · intro t ht
+    have ht' := zero_lt_one.trans_le ht
+    let s := (1/3:ℝ)*t^(-3/2:ℝ)
+    have hs : 0 ≤ s := by unfold s; positivity
+    have hs' : s ≤ 1/3 := by
+      apply mul_le_of_le_one_right (by norm_num)
+      simpa only [Real.one_rpow] using
+        Real.rpow_le_rpow_of_nonpos zero_lt_one ht (by norm_num : (-3/2:ℝ) ≤ 0)
+    have hLo : exp (-s)*Q t ≤ c := by
+      apply ge_of_tendsto hW
+      filter_upwards [eventually_ge_atTop t] with u hu
+      simpa only [W,s,neg_mul] using monotoneOn_airyNegativeWeightedEnergy ht (ht.trans hu) hu
+    have hHi : c ≤ exp s*Q t := by
+      have hh := hWeight.mul hQ
+      rw [one_mul] at hh
+      apply le_of_tendsto hh
+      filter_upwards [eventually_ge_atTop t] with u hu
+      exact antitoneOn_airyNegativeWeightedEnergy ht (ht.trans hu) hu
+    have hQt : Q t ≤ N := (airyNegativeModifiedEnergy_bounds ht).2
+    have hExp : exp s - 1 ≤ s*exp (1/3) := by
+      have hh := mul_le_mul_of_nonneg_left (add_one_le_exp (-s)) (exp_nonneg s)
+      rw [← Real.exp_add,add_neg_cancel,Real.exp_zero] at hh
+      have h := mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hs') hs
+      nlinarith only [hh,h]
+    have hDiff : |Q t-c| ≤ N*exp (1/3)*s := by
+      apply abs_le.mpr
+      constructor
+      · have hh := mul_le_mul hQt hExp (sub_nonneg.mpr (Real.one_le_exp_iff.mpr hs)) hN
+        nlinarith only [hHi,hh]
+      · have hh := mul_le_mul_of_nonneg_right (add_one_le_exp (-s)) (airyNegativeModifiedEnergy_nonneg ht)
+        have hmul := mul_le_mul_of_nonneg_right hQt hs
+        have hE₁ : 1 ≤ exp (1/3:ℝ) := Real.one_le_exp_iff.mpr (by norm_num)
+        have hmul' := mul_le_mul_of_nonneg_right hE₁ (mul_nonneg hN hs)
+        nlinarith only [hLo,hh,hmul,hmul']
+    have hScaled : |airyNegativeScaledEnergy t-c| ≤ B*t^(-3/2:ℝ) := by
+      rw [show airyNegativeScaledEnergy t-c = (Q t-c)+E t by unfold Q E airyNegativeModifiedEnergy; ring]
+      have h := abs_add_le (Q t-c) (E t)
+      have h' := hErrE t ht
+      rw [Real.norm_eq_abs] at h'
+      unfold B s at *
+      linarith only [h,hDiff,h']
+    calc
+      _ = (t*sqrt t)*|airyNegativeScaledEnergy t-c| := by
+        rw [airyKernel_negative_eq_scaledEnergy ht',← sqrt_eq_rpow,mul_comm c (sqrt t),
+          ← mul_sub,abs_mul,abs_mul,
+          abs_of_nonneg ht'.le,abs_of_nonneg (sqrt_nonneg _),mul_assoc]
+      _ ≤ (t*sqrt t)*(B*t^(-3/2:ℝ)) :=
+        mul_le_mul_of_nonneg_left hScaled (by positivity)
+      _ = B := by
+        have htS : t*sqrt t*t^(-3/2:ℝ) = 1 := by
+          rw [sqrt_eq_rpow,show t*t^(1/2:ℝ) = t^(3/2:ℝ) by
+            rw [← show (1:ℝ)+1/2 = 3/2 by norm_num,Real.rpow_add ht',Real.rpow_one]]
+          simpa only [neg_div] using rpow_mul_rpow_cancel t (3/2) ht'
+        calc
+          _ = B*(t*sqrt t*t^(-3/2:ℝ)) := by ring
+          _ = _ := by rw [htS,mul_one]
+
+/-- The normalized negative Airy diagonal has a positive limit. -/
+theorem exists_tendsto_airyKernel_negative_diagonal_div_sqrt :
+    ∃ c : ℝ, 0 < c ∧ Tendsto (fun t : ℝ ↦ airyKernel (-t) (-t)/Real.sqrt t) atTop (𝓝 c) := by
+  obtain ⟨c,_,hc,_,h,_⟩ := exists_tendsto_airyKernel_negative_diagonal_with_error
+  exact ⟨c,hc,h⟩
 
 end HalfSpaceKPZ.Polymer

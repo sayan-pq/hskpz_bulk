@@ -15,7 +15,7 @@ open scoped ENNReal Topology
 
 namespace HalfSpaceKPZ.Polymer
 
-private theorem measurePreserving_scaledUpperRay {δ v : ℝ} (hδ : 0 < δ) (b : ℝ) :
+theorem measurePreserving_scaledUpperRay {δ v : ℝ} (hδ : 0 < δ) (b : ℝ) :
     MeasurePreserving (fun x : ℝ ↦ v+δ*x)
       (ENNReal.ofReal δ • volume.restrict (Ioi b)) (volume.restrict (Ioi (v+δ*b))) := by
   let φ (x : ℝ) := v+δ*x
@@ -57,7 +57,7 @@ theorem hermiteUpperRayCovariance_trace_eq_edgeDiagonal (n : ℕ) (s b : ℝ) :
     simp only [hermiteSoftEdgeKernel,shiftedExtendedHermiteKernel,sub_self,mul_zero,Real.exp_zero,
       one_mul,lt_self_iff_false,ite_false,sub_zero,δ,H,φ,v,hermiteSoftEdgePosition,pow_two]
 
-private theorem measurePreserving_oneTimeUpperRay (b : ℝ) :
+theorem measurePreserving_oneTimeUpperRay (b : ℝ) :
     MeasurePreserving (fun x : ℝ ↦ ((0:Fin 1),x)) (volume.restrict (Ioi b))
       (extendedAiryGapRegion (fun _ : Fin 1 ↦ b)) := by
   refine ⟨measurable_const.prodMk measurable_id,?_⟩

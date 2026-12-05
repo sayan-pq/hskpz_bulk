@@ -87,6 +87,37 @@ private theorem abs_airyAi_mul_deriv_le_negative_diagonal {t : ℝ} (ht : 0 < t)
   rw [abs_mul]
   nlinarith only [h]
 
+/-- The mean Airy count above a negative cutoff differs from the
+classical counting function by a uniformly bounded error. -/
+theorem exists_airyKernel_negative_trace_error_bound :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ t ≥ 1,
+      |(∫ x in Ioi (-t), airyKernel x x) - (2/(3*π))*t*sqrt t| ≤ C := by
+  obtain ⟨c,B,_,hB,hLim,hErr⟩ := exists_tendsto_airyKernel_negative_diagonal_with_error
+  have hc : c = 1/π := tendsto_nhds_unique hLim tendsto_airyKernel_negative_diagonal_div_sqrt
+  obtain ⟨_,b,_,hb,hD⟩ := exists_airyKernel_negative_diagonal_bounds
+  refine ⟨(2/3)*B+b/6,by positivity,fun t ht ↦ ?_⟩
+  have hS := sqrt_pos_of_pos (zero_lt_one.trans_le ht)
+  have hP : |airyAi (-t)*deriv airyAi (-t)| ≤ b/2 := by
+    refine (abs_airyAi_mul_deriv_le_negative_diagonal (zero_lt_one.trans_le ht)).trans ?_
+    refine (div_le_div_of_nonneg_right (hD t ht).2 (by positivity)).trans_eq ?_
+    field_simp
+  rw [integral_airyKernel_diagonal_eq_primitive]
+  have hEq :
+      -(2/3:ℝ)*(-t)*airyKernel (-t) (-t)-(1/3:ℝ)*airyAi (-t)*deriv airyAi (-t)-
+        (2/(3*π))*t*sqrt t =
+        (2/3:ℝ)*(t*(airyKernel (-t) (-t)-c*sqrt t))-(1/3:ℝ)*(airyAi (-t)*deriv airyAi (-t)) := by
+    rw [hc]
+    ring
+  rw [hEq]
+  refine (abs_sub _ _).trans ?_
+  have hE := hErr t ht
+  rw [abs_mul] at hE
+  simp only [abs_mul,abs_of_nonneg (by norm_num : (0:ℝ) ≤ 2/3),
+    abs_of_nonneg (by norm_num : (0:ℝ) ≤ 1/3)] at ⊢ hP
+  calc
+    _ ≤ (2/3:ℝ)*B+(1/3:ℝ)*(b/2) := by gcongr
+    _ = _ := by ring
+
 /-- The counting trace above `-t` is asymptotic to `2/(3π)·t√t`. -/
 theorem tendsto_airyKernel_negative_trace_div_scale :
     Tendsto (fun t : ℝ ↦ (∫ x in Ioi (-t), airyKernel x x)/(t*sqrt t)) atTop (𝓝 (2/(3*π))) := by

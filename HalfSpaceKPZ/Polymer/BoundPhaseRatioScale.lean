@@ -15,10 +15,12 @@ namespace HalfSpaceKPZ.Polymer
 private theorem log_one_add_le_two_sqrt {b : ℝ} (hb : 0 ≤ b) : log (1+b) ≤ 2*sqrt b := by
   have h₁ : 1+b ≤ (1+sqrt b)^2 := by
     nlinarith [sq_sqrt hb,sqrt_nonneg b]
+  have hlog : log (1+sqrt b) ≤ sqrt b := by
+    simpa using Real.log_le_sub_one_of_pos (show 0 < 1+sqrt b by positivity)
   calc
     _ ≤ log ((1+sqrt b)^2) := log_le_log (by positivity) h₁
     _ = 2*log (1+sqrt b) := by rw [log_pow]; norm_num
-    _ ≤ _ := mul_le_mul_of_nonneg_left (log_one_add_le_self (by linarith [sqrt_nonneg b])) zero_le_two
+    _ ≤ _ := mul_le_mul_of_nonneg_left hlog zero_le_two
 
 /-- Under the moving bound-phase hypotheses, the variance scale diverges
 and dominates both logarithmic window terms and the inverse drift. -/

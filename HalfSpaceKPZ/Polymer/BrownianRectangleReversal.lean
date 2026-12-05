@@ -15,11 +15,11 @@ namespace HalfSpaceKPZ.Polymer
 
 /-- Reverse active ranks and time, changing signs so forward passage
 weights are preserved. -/
-def lineEnsembleReverseRectangle (k : ℕ) (u : ℝ) (f : ℕ → C(ℝ,ℝ)) (i : ℕ) : C(ℝ,ℝ) :=
+@[expose] def lineEnsembleReverseRectangle (k : ℕ) (u : ℝ) (f : ℕ → C(ℝ,ℝ)) (i : ℕ) : C(ℝ,ℝ) :=
   ⟨fun z ↦ f (k-i) u-f (k-i) (u-z),
     continuous_const.sub ((f (k-i)).continuous.comp (continuous_const.sub continuous_id))⟩
 
-private theorem lineEnsemblePathWeight_reverseRectangle (f : ℕ → C(ℝ,ℝ)) (k : ℕ)
+theorem lineEnsemblePathWeight_reverseRectangle (f : ℕ → C(ℝ,ℝ)) (k : ℕ)
     (u : ℝ) (q : Fin (k+2) → ℝ) :
     lineEnsemblePathWeight (lineEnsembleReverseRectangle k u f) 0 k (fun j ↦ u-q j.rev) =
       lineEnsemblePathWeight f 0 k q := by
@@ -123,6 +123,20 @@ theorem map_reversedBrownianRectangleDrivers_eq (k : ℕ) (u : ℝ≥0) :
   funext _
   exact (hasLaw_negReversedBrownianPath u).map_eq
 
+/-- On the reversal interval the reversed Brownian drivers agree with
+the deterministic time and rank reflection. -/
+theorem brownianMelonDriverLines_reverseRectangle_apply (p : ℕ → C(ℝ≥0,ℝ)) (k : ℕ) (u : ℝ≥0)
+    {i : ℕ} (hiv : i ≤ k) {v : ℝ} (hv₀ : 0 ≤ v) (hvu : v ≤ (u:ℝ)) :
+    lineEnsembleReverseRectangle k u (brownianMelonDriverLines p) i v =
+      brownianMelonDriverLines (reversedBrownianRectangleDrivers k u p) i v := by
+  have hv' : v.toNNReal ≤ u := (Real.toNNReal_le_iff_le_coe).mpr hvu
+  have he : u-v.toNNReal = ((u:ℝ)-v).toNNReal := by
+    rw [NNReal.sub_def,Real.coe_toNNReal _ hv₀]
+  simp only [lineEnsembleReverseRectangle,brownianMelonDriverLines,reversedBrownianRectangleDrivers,
+    ContinuousMap.coe_mk,Real.toNNReal_coe,reversedBrownianPath,neg_apply,max_eq_left hv',
+    reverseInitialRanks,Equiv.coe_fn_mk,ite_eq_left hiv,he]
+  ring
+
 /-- The reversed Brownian drivers produce reflected last passage
 simultaneously for every source and target in the reversal interval. -/
 theorem brownianMelonDriverLastPassage_reverseRectangle
@@ -134,15 +148,7 @@ theorem brownianMelonDriverLastPassage_reverseRectangle
   rw [← lineEnsembleLastPassage_reverseRectangle _ _ (u:ℝ) hst]
   apply lineEnsembleLastPassage_congr_active_ranks _ _ _ _ (sub_le_sub_left hst _)
   intro i hi v hv
-  have hiv : i ≤ k := by simpa using hi.2
-  have hv₀ : 0 ≤ v := (sub_nonneg.mpr ht).trans hv.1
-  have hvu : v ≤ (u:ℝ) := hv.2.trans (sub_le_self _ hs)
-  have hv' : v.toNNReal ≤ u := (Real.toNNReal_le_iff_le_coe).mpr hvu
-  have he : u-v.toNNReal = ((u:ℝ)-v).toNNReal := by
-    rw [NNReal.sub_def,Real.coe_toNNReal _ hv₀]
-  simp only [lineEnsembleReverseRectangle,brownianMelonDriverLines,reversedBrownianRectangleDrivers,
-    ContinuousMap.coe_mk,Real.toNNReal_coe,reversedBrownianPath,neg_apply,max_eq_left hv',
-    reverseInitialRanks,Equiv.coe_fn_mk,ite_eq_left hiv,he]
-  ring
+  exact brownianMelonDriverLines_reverseRectangle_apply p k u (by simpa using hi.2)
+    ((sub_nonneg.mpr ht).trans hv.1) (hv.2.trans (sub_le_self _ hs))
 
 end HalfSpaceKPZ.Polymer

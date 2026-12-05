@@ -45,7 +45,7 @@ theorem ae_fourier_integral_eq_Lp {f : ℝ → ℂ} (h₁ : Integrable f) (h₂ 
   have hF (x : ℝ) : 𝓕 (G : ℝ → ℂ) x = 𝓕 G x := rfl
   simpa only [Complex.real_smul,smul_eq_mul,hG,hF] using hSwap.symm
 
-private theorem complexLp_norm_sq {μ : Measure ℝ} (f : Lp ℂ 2 μ) :
+theorem complexLp_norm_sq {μ : Measure ℝ} (f : Lp ℂ 2 μ) :
     ‖f‖^2 = ∫ x, ‖f x‖^2 ∂μ := by
   rw [norm_sq_eq_re_inner (𝕜 := ℂ),L2.inner_def]
   simp_rw [inner_self_eq_norm_sq_to_K,← RCLike.ofReal_pow]

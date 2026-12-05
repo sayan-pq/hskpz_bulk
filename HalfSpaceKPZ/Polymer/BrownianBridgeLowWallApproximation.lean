@@ -8,8 +8,8 @@ public import HalfSpaceKPZ.Probability.BrownianHardLowerWallMonotonicity
 noncomputable section
 public section
 
-open MeasureTheory ProbabilityTheory Set
-open scoped ENNReal NNReal
+open Filter MeasureTheory ProbabilityTheory Set
+open scoped ENNReal NNReal Topology
 
 namespace HalfSpaceKPZ.Polymer
 
@@ -44,6 +44,64 @@ private theorem orderOnly_bandEvent_eq_iUnion_floor {m : ℕ} (T : ℝ≥0) (C :
       (hb i ⟨u,hu,rfl⟩)
   · rintro ⟨j,hj⟩
     exact ⟨hj.1,fun _ i ↦ i.elim0,fun _ i ↦ i.elim0⟩
+
+/-- Moving a constant wall to minus infinity gives the wall-free law
+on every measurable event of the compact bridge paths. -/
+theorem tendsto_brownianHardNearestLowerCompactKernel_const_floor_apply (m : ℕ)
+    {σ : ℝ} (hσ : 0 < σ) {T : ℝ≥0} (hT : 0 < T)
+    (p : BrownianBridgeEndpointPair (m+1)) (hx : StrictAnti p.1) (hy : StrictAnti p.2)
+    (C : ℝ) {S : Set (Fin (m+1) → C(Iic T,ℝ))} (mS : MeasurableSet S) :
+    Tendsto (fun j : ℕ ↦ brownianHardNearestLowerCompactKernel m σ hT
+      (p,ContinuousMap.const _ (C-(j:ℝ))) S) atTop
+      (𝓝 (brownianMutualOrderCompactKernel m σ hT p S)) := by
+  let Ω := BrownianBridgeFamily (m+1)
+  let a : BrownianBridgeBandParameters (m+1) 0 0 := (p.1,p.2,Fin.elim0,Fin.elim0)
+  let μ := brownianBridgeFamilyReferenceKernel σ hT a
+  let A : Set Ω := brownianBridgeBandEvent T a.2.2.1 a.2.2.2
+  let B (j : ℕ) : Set Ω := brownianBridgeBandEvent T (fun _ : Fin 1 ↦ ContinuousMap.const _ (C-(j:ℝ)))
+    (Fin.elim0 : BrownianBridgeFamily 0)
+  let R : Ω → Fin (m+1) → C(Iic T,ℝ) := brownianBridgeWindowRestrict T
+  let V := R ⁻¹' S
+  have mR : Measurable R := measurable_brownianBridgeWindowRestrict T
+  have hPos : 0 < μ A := brownianReferenceKernel_mutualOrder_pos m hσ hT p hx hy
+  have hA : A = ⋃ j, B j := orderOnly_bandEvent_eq_iUnion_floor T C
+  have hMono : Monotone B := by
+    intro i j hij
+    exact bandEvent_const_wall_subset T (sub_le_sub_left (by exact_mod_cast hij) C)
+  have hMass : Tendsto (fun j ↦ μ (B j)) atTop (𝓝 (μ A)) := by
+    rw [hA]
+    exact tendsto_measure_iUnion_atTop hMono
+  have hNum : Tendsto (fun j ↦ μ (V ∩ B j)) atTop (𝓝 (μ (V ∩ A))) := by
+    rw [hA,inter_iUnion]
+    exact tendsto_measure_iUnion_atTop fun _ _ hij ↦ inter_subset_inter_right _ (hMono hij)
+  have he :
+      brownianMutualOrderCompactKernel m σ hT p S = (μ A)⁻¹*μ (V ∩ A) := by
+    rw [brownianMutualOrderCompactKernel_apply,
+      brownianAvoidingBridgeFamilyKernel_eq_cond_reference σ hT a hPos,Measure.map_apply mR mS,
+      cond_apply (measurableSet_brownianBridgeBandEvent T _ _),inter_comm]
+  rw [he]
+  refine (ENNReal.Tendsto.mul (tendsto_inv_iff.2 hMass)
+    (Or.inr (measure_ne_top μ _)) hNum (Or.inr (ENNReal.inv_ne_top.mpr hPos.ne'))).congr' ?_
+  filter_upwards [hMass.eventually_const_lt hPos] with j hj
+  let Q : BrownianBridgeBandParameters (m+1) 1 0 :=
+    (p.1,p.2,fun _ ↦ ContinuousMap.const _ (C-(j:ℝ)),Fin.elim0)
+  let P : BrownianBridgeEndpointPair (m+1) × C(Iic T,ℝ) :=
+    (p,ContinuousMap.const _ (C-(j:ℝ)))
+  have hQ : brownianCompactOneLowerBandParameters m T P = Q := by
+    unfold P Q brownianCompactOneLowerBandParameters brownianBridgeWindowExtend
+    rfl
+  have hRef : brownianBridgeFamilyReferenceKernel σ hT Q = μ := by
+    unfold μ
+    rw [brownianBridgeFamilyReferenceKernel_apply_pi,brownianBridgeFamilyReferenceKernel_apply_pi]
+  have hK : brownianHardNearestLowerCompactKernel m σ hT P =
+      (brownianAvoidingBridgeFamilyKernel σ hT Q).map R := by
+    have h := congrArg ProbabilityMeasure.toMeasure
+      (brownianHardNearestLowerCompactProbability_eq_map m σ hT P)
+    rw [hQ] at h
+    exact h
+  change (μ (B j))⁻¹*μ (V ∩ B j) = brownianHardNearestLowerCompactKernel m σ hT P S
+  rw [hK,brownianAvoidingBridgeFamilyKernel_eq_cond_reference σ hT Q (hRef.symm ▸ hj),
+    hRef,Measure.map_apply mR mS,cond_apply (measurableSet_brownianBridgeBandEvent T _ _),inter_comm]
 
 /-- A strict lower bound on a wall-free midpoint event is attained by a
 compatible sufficiently low constant-wall compact kernel. -/
