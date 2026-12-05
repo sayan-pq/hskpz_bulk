@@ -163,23 +163,38 @@ private theorem setIntegralL2_apply {A : Set Ω} (hA : MeasurableSet A) (hfinite
   rw [Real.inner_apply, hw]
   by_cases h : w ∈ A <;> simp [h]
 
+private theorem integrable_prod_restrict_of_integrable_L2 {η : Measure D} [SigmaFinite η]
+    {F : D → Lp ℝ 2 μ} {X : D × Ω → ℝ} (hm : Measurable X)
+    (hX : ∀ d, (fun ω ↦ X (d, ω)) =ᵐ[μ] ⇑(F d)) (hF : Integrable F η)
+    (A : Set Ω) (hA : μ A < ∞) : Integrable X (η.prod (μ.restrict A)) := by
+  have : IsFiniteMeasure (μ.restrict A) := ⟨by rwa [Measure.restrict_apply_univ]⟩
+  refine (integrable_prod_iff hm.aestronglyMeasurable).mpr ⟨ae_of_all _ ?_, ?_⟩
+  · intro d
+    exact (integrableOn_L2_of_measure_lt_top (F d) hA).congr ((hX d).filter_mono
+      (ae_mono Measure.restrict_le_self)).symm
+  · refine (hF.norm.mul_const (μ A ^ (1 / 2 : ℝ)).toReal).mono'
+      hm.stronglyMeasurable.norm.integral_prod_right'.aestronglyMeasurable (ae_of_all _ fun d ↦ ?_)
+    rw [Real.norm_of_nonneg (integral_nonneg fun _ ↦ norm_nonneg _)]
+    have h := (hX d).filter_mono (ae_mono (Measure.restrict_le_self (s := A) (μ := μ)))
+    rw [integral_congr_ae (h.mono fun _ hx ↦ congrArg norm hx)]
+    exact setIntegral_norm_L2_le (F d) hA
+
+/-- On a finite sample space, a jointly measurable representative of an
+integrable family of `L²` functions is integrable on the product space. -/
+theorem integrable_prod_of_integrable_L2 {η : Measure D} [SigmaFinite η] [IsFiniteMeasure μ]
+    {F : D → Lp ℝ 2 μ} {X : D × Ω → ℝ} (hm : Measurable X)
+    (hX : ∀ d, (fun ω ↦ X (d, ω)) =ᵐ[μ] ⇑(F d)) (hF : Integrable F η) :
+    Integrable X (η.prod μ) := by
+  simpa only [Measure.restrict_univ] using
+    integrable_prod_restrict_of_integrable_L2 hm hX hF univ (measure_lt_top μ univ)
+
 /-- The Bochner integral of a family of (L²) random variables agrees almost
 everywhere with integrating a jointly measurable representative pointwise. -/
 theorem coeFn_integral_L2_eq_integral_pointwise {η : Measure D} [SigmaFinite η] [SigmaFinite μ]
     {F : D → Lp ℝ 2 μ} {X : D × Ω → ℝ} (hm : Measurable X)
     (hX : ∀ d, (fun ω ↦ X (d, ω)) =ᵐ[μ] ⇑(F d)) (hF : Integrable F η) :
     ⇑(∫ d, F d ∂η) =ᵐ[μ] fun ω ↦ ∫ d, X (d, ω) ∂η := by
-  have hProd (A : Set Ω) (hA : μ A < ∞) : Integrable X (η.prod (μ.restrict A)) := by
-    refine (integrable_prod_iff hm.aestronglyMeasurable).mpr ⟨ae_of_all _ ?_, ?_⟩
-    · intro d
-      exact (integrableOn_L2_of_measure_lt_top (F d) hA).congr ((hX d).filter_mono
-        (ae_mono Measure.restrict_le_self)).symm
-    · refine (hF.norm.mul_const (μ A ^ (1 / 2 : ℝ)).toReal).mono'
-        hm.stronglyMeasurable.norm.integral_prod_right'.aestronglyMeasurable (ae_of_all _ fun d ↦ ?_)
-      rw [Real.norm_of_nonneg (integral_nonneg fun _ ↦ norm_nonneg _)]
-      have h := (hX d).filter_mono (ae_mono (Measure.restrict_le_self (s := A) (μ := μ)))
-      rw [integral_congr_ae (h.mono fun _ hx ↦ congrArg norm hx)]
-      exact setIntegral_norm_L2_le (F d) hA
+  have hProd := integrable_prod_restrict_of_integrable_L2 hm hX hF
   refine ae_eq_of_forall_setIntegral_eq_of_sigmaFinite
     (fun A _ hA ↦ integrableOn_L2_of_measure_lt_top _ hA)
     (fun A _ hA ↦ (hProd A hA).integral_prod_right) ?_

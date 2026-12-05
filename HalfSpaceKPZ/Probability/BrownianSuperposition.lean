@@ -20,7 +20,7 @@ open scoped NNReal
 namespace HalfSpaceKPZ
 
 /-- The positive half-line Brownian weight with drift `-α`. -/
-def brownianInitialWeight (α : ℝ) (y : ℝ≥0) (B : C(ℝ≥0, ℝ)) : ℝ :=
+@[expose] def brownianInitialWeight (α : ℝ) (y : ℝ≥0) (B : C(ℝ≥0, ℝ)) : ℝ :=
   Real.exp (B y - α * (y : ℝ))
 
 theorem measurable_brownianInitialWeight (α : ℝ) :
@@ -84,7 +84,7 @@ private theorem measurable_superpositionEndpoints (s t x : ℝ) (hst : s < t) :
 
 /-- The integrand of a half-Brownian superposition, on independent path and
 noise coordinates. -/
-def brownianSHEIntegrand {p : ℝ → ℝ → ℝ → ℝ} (H : ∀ T, GaussianKernelBound p T)
+@[expose] def brownianSHEIntegrand {p : ℝ → ℝ → ℝ → ℝ} (H : ∀ T, GaussianKernelBound p T)
     (α s t x : ℝ) (hst : s < t) (y : ℝ) : Lp ℝ 2 brownianNoiseLaw :=
   l2Tensor (brownianInitialL2 α y.toNNReal)
     (sheChaosKernel (a := (y,s)) (b := (x,t)) (H (t - s)) hst)
@@ -131,7 +131,7 @@ theorem integrableOn_brownianSHEIntegrand {p : ℝ → ℝ → ℝ → ℝ} (H :
       exact mul_left_comm _ _ _
 
 /-- The half-Brownian superposition of the kernel as an (L²) random variable. -/
-def brownianSHESuperposition {p : ℝ → ℝ → ℝ → ℝ} (H : ∀ T, GaussianKernelBound p T)
+@[expose] def brownianSHESuperposition {p : ℝ → ℝ → ℝ → ℝ} (H : ∀ T, GaussianKernelBound p T)
     (α s t x : ℝ) (hst : s < t) : Lp ℝ 2 brownianNoiseLaw :=
   ∫ y in Ioi (0 : ℝ), brownianSHEIntegrand H α s t x hst y
 

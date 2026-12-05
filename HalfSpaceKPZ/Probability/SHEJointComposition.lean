@@ -152,6 +152,18 @@ theorem ContinuousSHEVersion.ae_compose_full
       u.property.2.2.1.trans u.property.2.2.2⟩ ω = _
     simpa only [sheCutComposition,cutIntegrand,cutLeft,cutRight,dite_eq_left (mem_univ _)] using hω
 
+/-- Simultaneous full-line composition in the ordinary spatial integral form. -/
+theorem ContinuousSHEVersion.ae_compose_full_apply
+    (Z : ContinuousSHEVersion fullSHEKernelBound univ) :
+    ∀ᵐ ω ∂whiteNoiseLaw, ∀ (a b : SpaceTime) (r : ℝ) (har : a.2 < r) (hrb : r < b.2),
+      (∫ w, Z.kernel ⟨(a,(w,r)),mem_univ _,mem_univ _,har⟩ ω *
+          Z.kernel ⟨((w,r),b),mem_univ _,mem_univ _,hrb⟩ ω) =
+        Z.kernel ⟨(a,b),mem_univ _,mem_univ _,har.trans hrb⟩ ω := by
+  filter_upwards [Z.ae_compose_full] with ω h a b r har hrb
+  let u : SHECutDomain univ := ⟨((a,b),r),mem_univ _,mem_univ _,har,hrb⟩
+  simpa only [u, sheCutComposition, SHECutDomain.endpoints, cutIntegrand, cutLeft, cutRight,
+    dite_eq_left (mem_univ _)] using (h u).symm
+
 /-- Half-line stochastic Chapman–Kolmogorov holds at all endpoint pairs
 and intermediate times on one event, including boundary endpoints. -/
 theorem ContinuousSHEVersion.ae_compose_halfLine
@@ -189,6 +201,40 @@ theorem ContinuousSHEVersion.ae_compose_dirichlet
   Z.ae_compose_halfLine hasHeatSemigroup_dirichletChainKernel dirichletChainKernel_symm
     sheHasIncrementBounds_dirichlet
 
+private theorem ContinuousSHEVersion.ae_compose_interior
+    {p : ℝ → ℝ → ℝ → ℝ} {H : ∀ T, GaussianKernelBound p T}
+    (Z : ContinuousSHEVersion H (Ici 0))
+    (hcomp : ∀ᵐ ω ∂whiteNoiseLaw, ∀ u : SHECutDomain (Ici 0),
+      Z.kernel (SHECutDomain.endpoints u) ω = sheCutComposition Z u ω) :
+    ∀ᵐ ω ∂whiteNoiseLaw, ∀ (a b : SpaceTime) (r : ℝ) (ha : 0 < a.1) (hb : 0 < b.1)
+      (har : a.2 < r) (hrb : r < b.2),
+      (∫ w : ℝ, if hw : 0 < w then
+        Z.kernel ⟨(a,(w,r)),ha.le,hw.le,har⟩ ω * Z.kernel ⟨((w,r),b),hw.le,hb.le,hrb⟩ ω
+        else 0) = Z.kernel ⟨(a,b),ha.le,hb.le,har.trans hrb⟩ ω := by
+  filter_upwards [hcomp] with ω h a b r ha hb har hrb
+  let u : SHECutDomain (Ici (0 : ℝ)) := ⟨((a,b),r),ha.le,hb.le,har,hrb⟩
+  have hu := (h u).symm
+  change sheCutComposition Z u ω = Z.kernel ⟨(a,b),ha.le,hb.le,har.trans hrb⟩ ω at hu
+  rw [← hu, sheCutComposition]
+  apply integral_congr_ae
+  have hNoZero : ∀ᵐ w : ℝ ∂volume, w ≠ 0 :=
+    ae_iff.mpr (by simp)
+  filter_upwards [hNoZero] with w hw
+  rcases lt_or_gt_of_ne hw with hw | hw
+  · simp [cutIntegrand, show w ∉ Ici (0:ℝ) from not_le.mpr hw, hw.not_gt]
+  · simp [cutIntegrand, cutLeft, cutRight, u, show w ∈ Ici (0:ℝ) from hw.le, hw]
+
+/-- Simultaneous Dirichlet composition over strictly positive intermediate
+locations, expressed with a zero extension to the full line. -/
+theorem ContinuousSHEVersion.ae_compose_dirichlet_interior
+    (Z : ContinuousSHEVersion dirichletSHEKernelBound (Ici 0)) :
+    ∀ᵐ ω ∂whiteNoiseLaw, ∀ (a b : SpaceTime) (r : ℝ) (ha : 0 < a.1) (hb : 0 < b.1)
+      (har : a.2 < r) (hrb : r < b.2),
+      (∫ w : ℝ, if hw : 0 < w then
+        Z.kernel ⟨(a,(w,r)),ha.le,hw.le,har⟩ ω * Z.kernel ⟨((w,r),b),hw.le,hb.le,hrb⟩ ω
+        else 0) = Z.kernel ⟨(a,b),ha.le,hb.le,har.trans hrb⟩ ω :=
+  Z.ae_compose_interior Z.ae_compose_dirichlet
+
 /-- Simultaneous composition for the continuous Robin kernel. -/
 theorem ContinuousSHEVersion.ae_compose_robin (α : ℝ)
     (Z : ContinuousSHEVersion (robinSHEKernelBound α) (Ici 0)) :
@@ -196,5 +242,16 @@ theorem ContinuousSHEVersion.ae_compose_robin (α : ℝ)
       Z.kernel (SHECutDomain.endpoints u) ω = sheCutComposition Z u ω :=
   Z.ae_compose_halfLine (hasHeatSemigroup_robinChainKernel α) (robinChainKernel_symm α)
     (sheHasIncrementBounds_robin α)
+
+/-- Simultaneous Robin composition over strictly positive intermediate
+locations, expressed with a zero extension to the full line. -/
+theorem ContinuousSHEVersion.ae_compose_robin_interior (α : ℝ)
+    (Z : ContinuousSHEVersion (robinSHEKernelBound α) (Ici 0)) :
+    ∀ᵐ ω ∂whiteNoiseLaw, ∀ (a b : SpaceTime) (r : ℝ) (ha : 0 < a.1) (hb : 0 < b.1)
+      (har : a.2 < r) (hrb : r < b.2),
+      (∫ w : ℝ, if hw : 0 < w then
+        Z.kernel ⟨(a,(w,r)),ha.le,hw.le,har⟩ ω * Z.kernel ⟨((w,r),b),hw.le,hb.le,hrb⟩ ω
+        else 0) = Z.kernel ⟨(a,b),ha.le,hb.le,har.trans hrb⟩ ω :=
+  Z.ae_compose_interior (Z.ae_compose_robin α)
 
 end HalfSpaceKPZ

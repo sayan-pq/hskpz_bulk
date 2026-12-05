@@ -84,25 +84,27 @@ private theorem ae_eventually_notMem_of_geometric {E : ℕ → Set Ω} {C r : �
     ((summable_geometric_of_lt_one hr hr').mul_left C)]
   exact ENNReal.ofReal_ne_top
 
-private theorem measure_brownian_increment_ge (hB : IsPreBrownianReal B P)
-    {s t : ℝ≥0} {r : ℝ} (hr : 0 < r) :
-    P {ω | r ≤ |B s ω - B t ω|} ≤
-      ENNReal.ofReal (dist (s : ℝ) t ^ 2 * gaussianFourthMoment / r ^ 4) := by
-  exact measure_abs_ge_of_hasLaw_gaussianReal (hB.hasLaw_sub s t) hr
+private def QuarticIncrementTail (P : Measure Ω) (B : ℝ≥0 → Ω → ℝ) (C : ℝ) : Prop :=
+  ∀ (s t : ℝ≥0) (r : ℝ), 0 < r →
+    P {ω | r ≤ |B s ω - B t ω|} ≤ ENNReal.ofReal (dist (s : ℝ) t ^ 2 * C / r ^ 4)
+
+private theorem brownian_quarticIncrementTail (hB : IsPreBrownianReal B P) :
+    QuarticIncrementTail P B gaussianFourthMoment :=
+  fun s t _ hr ↦ measure_abs_ge_of_hasLaw_gaussianReal (hB.hasLaw_sub s t) hr
 
 private def dyadicBadEdges (B : ℝ≥0 → Ω → ℝ) (M n : ℕ) : Set Ω :=
   ⋃ k : Fin (M * 2 ^ n), {ω | dyadicThreshold n ≤
     |B (dyadicTime n ((k : ℕ) + 1 : ℤ)) ω - B (dyadicTime n (k : ℕ)) ω|}
 
-private theorem measure_dyadicBadEdges (hB : IsPreBrownianReal B P) (M n : ℕ) :
+private theorem measure_dyadicBadEdges {C : ℝ} (hTail : QuarticIncrementTail P B C) (M n : ℕ) :
     P (dyadicBadEdges B M n) ≤
-      ENNReal.ofReal ((M : ℝ) * gaussianFourthMoment * dyadicTailRatio ^ n) := by
-  let c := ((1 / 2 : ℝ) ^ n) ^ 2 * gaussianFourthMoment / dyadicThreshold n ^ 4
+      ENNReal.ofReal ((M : ℝ) * C * dyadicTailRatio ^ n) := by
+  let c := ((1 / 2 : ℝ) ^ n) ^ 2 * C / dyadicThreshold n ^ 4
   let E (k : Fin (M * 2 ^ n)) : Set Ω := {ω | dyadicThreshold n ≤
     |B (dyadicTime n ((k : ℕ) + 1 : ℤ)) ω - B (dyadicTime n (k : ℕ)) ω|}
   have hE (k : Fin (M * 2 ^ n)) : P (E k) ≤ ENNReal.ofReal c := by
-    have h := measure_brownian_increment_ge hB (s := dyadicTime n ((k : ℕ) + 1 : ℤ))
-      (t := dyadicTime n (k : ℕ)) (dyadicThreshold_pos n)
+    have h := hTail (dyadicTime n ((k : ℕ) + 1 : ℤ)) (dyadicTime n (k : ℕ))
+      _ (dyadicThreshold_pos n)
     rw [dist_dyadicTime_succ n (by positivity)] at h
     exact h
   calc
@@ -120,12 +122,12 @@ private theorem measure_dyadicBadEdges (hB : IsPreBrownianReal B P) (M n : ℕ) 
       have hq := (dyadicThreshold_pos n).ne'
       field_simp
 
-private theorem ae_eventually_brownian_edges (hB : IsPreBrownianReal B P) (M : ℕ) :
+private theorem ae_eventually_brownian_edges {C : ℝ} (hC : 0 ≤ C) (hTail : QuarticIncrementTail P B C) (M : ℕ) :
     ∀ᵐ ω ∂P, ∀ᶠ n in atTop, ∀ k : ℤ, 0 ≤ k → k < (M * 2 ^ n : ℕ) →
       |B (dyadicTime n (k + 1)) ω - B (dyadicTime n k) ω| ≤ dyadicThreshold n := by
-  have hc : 0 ≤ (M : ℝ) * gaussianFourthMoment := mul_nonneg (by positivity) gaussianFourthMoment_nonneg
+  have hc : 0 ≤ (M : ℝ) * C := mul_nonneg (by positivity) hC
   filter_upwards [ae_eventually_notMem_of_geometric hc dyadicTailRatio_nonneg dyadicTailRatio_lt_one
-    (measure_dyadicBadEdges hB M)] with ω hω
+    (measure_dyadicBadEdges hTail M)] with ω hω
   filter_upwards [hω] with n hn k hk hkM
   have he : (k.toNat : ℤ) = k := Int.toNat_of_nonneg hk
   have hk' : k.toNat < M * 2 ^ n := by exact_mod_cast (he ▸ hkM)
@@ -167,11 +169,11 @@ private theorem abs_brownianInterpolate_succ_sub_le {n M : ℕ} {t : ℝ≥0} {�
   have hleft : (t : ℝ) * 2 ^ (n + 1) = 2 * x := by dsimp [x]; rw [pow_succ]; ring
   simpa only [brownianInterpolate, hleft, f, dyadicTime_double, x] using h
 
-private theorem ae_bound_interpolants (hB : IsPreBrownianReal B P) (M : ℕ) :
+private theorem ae_bound_interpolants {C : ℝ} (hC : 0 ≤ C) (hTail : QuarticIncrementTail P B C) (M : ℕ) :
     ∀ᵐ ω ∂P, ∀ᶠ n in atTop, ∀ t ∈ Iio (M : ℝ≥0),
       ‖brownianInterpolate B (n + 1) t ω - brownianInterpolate B n t ω‖ ≤
         4 * dyadicThreshold (n + 1) := by
-  filter_upwards [ae_eventually_brownian_edges hB M] with ω hω
+  filter_upwards [ae_eventually_brownian_edges hC hTail M] with ω hω
   have hshift : ∀ᶠ n in atTop, ∀ k : ℤ, 0 ≤ k → k < ((M * 2 ^ (n + 1) : ℕ) : ℤ) →
       |B (dyadicTime (n + 1) (k + 1)) ω - B (dyadicTime (n + 1) k) ω| ≤ dyadicThreshold (n + 1) :=
     (tendsto_add_atTop_nat 1).eventually hω
@@ -228,32 +230,32 @@ private theorem continuous_brownianInterpolationLimit {ω : Ω}
         (continuous_brownianInterpolate B n ω)).continuousOn
   exact hcont.continuousAt (Iio_mem_nhds hM)
 
-private theorem ae_continuous_brownianInterpolationLimit (hB : IsPreBrownianReal B P) :
+private theorem ae_continuous_brownianInterpolationLimit {C : ℝ} (hC : 0 ≤ C) (hTail : QuarticIncrementTail P B C) :
     ∀ᵐ ω ∂P, Continuous (fun t ↦ brownianInterpolationLimit B t ω) :=
-  (ae_all_iff.mpr (ae_bound_interpolants hB)).mono fun _ hω ↦
+  (ae_all_iff.mpr (ae_bound_interpolants hC hTail)).mono fun _ hω ↦
     continuous_brownianInterpolationLimit hω
 
-private theorem ae_brownian_increment_dyadic (hB : IsPreBrownianReal B P)
+private theorem ae_brownian_increment_dyadic {C : ℝ} (hC : 0 ≤ C) (hTail : QuarticIncrementTail P B C)
     (s : ℕ → ℝ≥0) (t : ℝ≥0) (hs : ∀ n, dist ((s n : ℝ≥0) : ℝ) t ≤ (1 / 2 : ℝ) ^ n) :
     ∀ᵐ ω ∂P, ∀ᶠ n in atTop, |B (s n) ω - B t ω| ≤ dyadicThreshold n := by
   let E (n : ℕ) := {ω | dyadicThreshold n ≤ |B (s n) ω - B t ω|}
-  have hE (n : ℕ) : P (E n) ≤ ENNReal.ofReal (gaussianFourthMoment * dyadicTailRatio ^ n) := by
-    refine (measure_brownian_increment_ge hB (s := s n) (t := t) (dyadicThreshold_pos n)).trans ?_
+  have hE (n : ℕ) : P (E n) ≤ ENNReal.ofReal (C * dyadicTailRatio ^ n) := by
+    refine (hTail (s n) t _ (dyadicThreshold_pos n)).trans ?_
     apply ENNReal.ofReal_le_ofReal
     have hhalf : (1 / 2 : ℝ) ^ n ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
     have hdist : dist ((s n : ℝ≥0) : ℝ) t ^ 2 ≤ (1 / 2 : ℝ) ^ n :=
       (pow_le_pow_left₀ dist_nonneg (hs n) _).trans (by nlinarith only [hhalf, pow_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2) n])
     rw [← dyadic_tail_algebra]
     calc
-      _ ≤ (1 / 2 : ℝ) ^ n * gaussianFourthMoment / dyadicThreshold n ^ 4 :=
-        div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right hdist gaussianFourthMoment_nonneg)
+      _ ≤ (1 / 2 : ℝ) ^ n * C / dyadicThreshold n ^ 4 :=
+        div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right hdist hC)
           (pow_nonneg (dyadicThreshold_pos n).le _)
       _ = _ := by ring
-  filter_upwards [ae_eventually_notMem_of_geometric gaussianFourthMoment_nonneg dyadicTailRatio_nonneg
+  filter_upwards [ae_eventually_notMem_of_geometric hC dyadicTailRatio_nonneg
     dyadicTailRatio_lt_one hE] with ω hω
   exact hω.mono fun n hn ↦ (lt_of_not_ge hn).le
 
-private theorem ae_tendsto_brownianInterpolate_eval (hB : IsPreBrownianReal B P) (t : ℝ≥0) :
+private theorem ae_tendsto_brownianInterpolate_eval {C : ℝ} (hC : 0 ≤ C) (hTail : QuarticIncrementTail P B C) (t : ℝ≥0) :
     ∀ᵐ ω ∂P, Tendsto (fun n ↦ brownianInterpolate B n t ω) atTop (𝓝 (B t ω)) := by
   let x (n : ℕ) := (t : ℝ) * 2 ^ n
   let k (n : ℕ) := ⌊x n⌋
@@ -276,7 +278,7 @@ private theorem ae_tendsto_brownianInterpolate_eval (hB : IsPreBrownianReal B P)
       div_le_div_iff_of_pos_right (by positivity), mul_comm ((2 : ℝ) ^ n) (t : ℝ)]
     change |(k n : ℝ) + 1 - x n| ≤ 1
     exact abs_le.mpr ⟨by linarith [(hx n).2], by linarith [(hx n).1]⟩
-  filter_upwards [ae_brownian_increment_dyadic hB s t hst, ae_brownian_increment_dyadic hB u t hut] with
+  filter_upwards [ae_brownian_increment_dyadic hC hTail s t hst, ae_brownian_increment_dyadic hC hTail u t hut] with
     ω hs hu
   have hnorm : ∀ᶠ n in atTop, dist (brownianInterpolate B n t ω) (B t ω) ≤ dyadicThreshold n := by
     filter_upwards [hs, hu] with n hs' hu'
@@ -286,14 +288,27 @@ private theorem ae_tendsto_brownianInterpolate_eval (hB : IsPreBrownianReal B P)
     tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)
   exact tendsto_iff_dist_tendsto_zero.mpr (squeeze_zero' (Eventually.of_forall fun _ ↦ dist_nonneg) hnorm hq)
 
+/-- A real process with a fourth-power increment tail proportional to the
+squared time difference admits an almost-surely continuous modification. -/
+theorem exists_continuous_modification_of_quartic_increment_tail
+    {C : ℝ} (hC : 0 ≤ C)
+    (hTail : ∀ (s t : ℝ≥0) (r : ℝ), 0 < r →
+      P {ω | r ≤ |B s ω - B t ω|} ≤ ENNReal.ofReal (dist (s : ℝ) t ^ 2 * C / r ^ 4)) :
+    ∃ X : ℝ≥0 → Ω → ℝ, (∀ t, B t =ᵐ[P] X t) ∧
+      ∀ᵐ ω ∂P, Continuous (fun t ↦ X t ω) := by
+  refine ⟨brownianInterpolationLimit B, ?_, ae_continuous_brownianInterpolationLimit hC hTail⟩
+  intro t
+  obtain ⟨M,hM⟩ := exists_nat_gt t
+  filter_upwards [ae_tendsto_brownianInterpolate_eval hC hTail t,
+    ae_bound_interpolants hC hTail M] with ω h₁ h₂
+  exact tendsto_nhds_unique h₁ (tendsto_brownianInterpolate_limit hM h₂)
+
 /-- Every real pre-Brownian process has a continuous modification on its own probability space. -/
 theorem exists_brownianReal_modification (hB : IsPreBrownianReal B P) :
     ∃ C : ℝ≥0 → Ω → ℝ, IsBrownianReal C P ∧ ∀ t, B t =ᵐ[P] C t := by
-  have hmod (t : ℝ≥0) : B t =ᵐ[P] brownianInterpolationLimit B t := by
-    obtain ⟨M, hM⟩ := exists_nat_gt t
-    filter_upwards [ae_tendsto_brownianInterpolate_eval hB t, ae_bound_interpolants hB M] with ω h₁ h₂
-    exact tendsto_nhds_unique h₁ (tendsto_brownianInterpolate_limit hM h₂)
-  exact ⟨brownianInterpolationLimit B, ⟨hB.congr hmod, ae_continuous_brownianInterpolationLimit hB⟩, hmod⟩
+  obtain ⟨X,hX,hcont⟩ := exists_continuous_modification_of_quartic_increment_tail
+    gaussianFourthMoment_nonneg (brownian_quarticIncrementTail hB)
+  exact ⟨X, ⟨hB.congr hX,hcont⟩, hX⟩
 
 /-- A continuous real Brownian motion on the canonical cylinder probability space. -/
 noncomputable def canonicalBrownian : ℝ≥0 → (ℝ≥0 → ℝ) → ℝ :=
@@ -301,10 +316,11 @@ noncomputable def canonicalBrownian : ℝ≥0 → (ℝ≥0 → ℝ) → ℝ :=
 
 theorem isBrownianReal_canonicalBrownian : IsBrownianReal canonicalBrownian preBrownianLaw := by
   have h := isPreBrownianReal_eval
-  refine ⟨h.congr ?_, ae_continuous_brownianInterpolationLimit h⟩
+  have hTail := brownian_quarticIncrementTail h
+  refine ⟨h.congr ?_, ae_continuous_brownianInterpolationLimit gaussianFourthMoment_nonneg hTail⟩
   intro t
   obtain ⟨M, hM⟩ := exists_nat_gt t
-  filter_upwards [ae_tendsto_brownianInterpolate_eval h t, ae_bound_interpolants h M] with ω h₁ h₂
+  filter_upwards [ae_tendsto_brownianInterpolate_eval gaussianFourthMoment_nonneg hTail t, ae_bound_interpolants gaussianFourthMoment_nonneg hTail M] with ω h₁ h₂
   exact tendsto_nhds_unique h₁ (tendsto_brownianInterpolate_limit hM h₂)
 
 private theorem measurable_brownianInterpolate (t : ℝ≥0) (n : ℕ) :
@@ -339,7 +355,7 @@ private theorem ae_brownianGoodPaths : ∀ᵐ ω ∂preBrownianLaw, ω ∈ brown
       ω ∉ dyadicBadEdges (fun t ω ↦ ω t) M n := by
     exact ae_eventually_notMem_of_geometric
       (mul_nonneg (Nat.cast_nonneg M) gaussianFourthMoment_nonneg) dyadicTailRatio_nonneg
-      dyadicTailRatio_lt_one (measure_dyadicBadEdges isPreBrownianReal_eval M)
+      dyadicTailRatio_lt_one (measure_dyadicBadEdges (brownian_quarticIncrementTail isPreBrownianReal_eval) M)
   filter_upwards [ae_all_iff.mpr hM] with ω hω
   simpa only [brownianGoodPaths, mem_iInter, mem_iUnion, mem_compl_iff, Subtype.forall,
     eventually_atTop] using hω

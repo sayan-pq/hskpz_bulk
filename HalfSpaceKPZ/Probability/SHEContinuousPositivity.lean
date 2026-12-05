@@ -89,24 +89,6 @@ theorem exists_uniform_inversePowerMoment_sheChaosKernel {p : ℝ → ℝ → �
     (fun (_ : Unit) ↦ H) (fun _ ↦ hp) hε hεT hc (H T).constant (fun _ ↦ rfl) q
   exact ⟨C,hC,h ()⟩
 
-private theorem measure_le_of_inversePowerMoment {Ω : Type*} [MeasurableSpace Ω]
-    {μ : Measure Ω} {X : Ω → ℝ} (hX : AEMeasurable X μ) (q : ℕ) {r : ℝ} (hr : 0 < r) :
-    μ {ω | X ω ≤ r} ≤ inversePowerMoment μ (q:ℝ) X * (ENNReal.ofReal r)^q := by
-  let F (ω : Ω) := (ENNReal.ofReal (X ω))⁻¹ ^ q
-  let R := (ENNReal.ofReal r)^q
-  have hF : AEMeasurable F μ := (hX.ennreal_ofReal.inv).pow_const _
-  have hR : R ≠ 0 := by dsimp only [R]; positivity
-  have hR' : R ≠ ∞ := ENNReal.pow_ne_top ENNReal.ofReal_ne_top
-  have hE : μ {ω | X ω ≤ r} ≤ μ {ω | R⁻¹ ≤ F ω} := by
-    apply measure_mono
-    intro ω hω
-    change R⁻¹ ≤ F ω
-    rw [show R⁻¹ = (ENNReal.ofReal r)⁻¹ ^ q from ENNReal.inv_pow]
-    exact pow_le_pow_left' (ENNReal.inv_le_inv.mpr (ENNReal.ofReal_le_ofReal hω)) _
-  refine hE.trans ((meas_ge_le_lintegral_div hF (ENNReal.inv_ne_zero.mpr hR')
-    (ENNReal.inv_ne_top.mpr hR)).trans_eq ?_)
-  simp only [inversePowerMoment, ENNReal.rpow_natCast, div_eq_mul_inv, inv_inv, F, R]
-
 /-- A single event gives strict positivity at every endpoint with strictly
 positive deterministic transition density. The argument also applies when
 the endpoint space includes a boundary face. -/

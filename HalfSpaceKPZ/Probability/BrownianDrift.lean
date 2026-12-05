@@ -279,6 +279,15 @@ theorem measure_brownianDriftSup_gt {b a : ℝ} (hb : 0 < b) (ha : 0 < a) :
   rw [hp, lt_csSup_iff hbd (range_nonempty _)]
   simp only [mem_range, exists_exists_eq_and]
 
+/-- The measurable drifted supremum bounds the Brownian path at every time
+on a single event. -/
+theorem ae_brownianDriftPath_le_sup {b : ℝ} (hb : 0 < b) :
+    ∀ᵐ p : C(ℝ≥0,ℝ) ∂brownianPathLaw, ∀ t : ℝ≥0,
+      p t - b * (t : ℝ) ≤ brownianDriftSup b p := by
+  filter_upwards [ae_brownianDriftSup_eq_sSup hb,ae_bddAbove_driftPath hb] with p he hbdd t
+  rw [he]
+  exact le_csSup hbdd (mem_range_self t)
+
 private theorem ae_nonneg_brownianDriftSup {b : ℝ} (hb : 0 < b) :
     ∀ᵐ p ∂brownianPathLaw, 0 ≤ brownianDriftSup b p := by
   filter_upwards [ae_brownianDriftSup_eq_sSup hb, ae_bddAbove_driftPath hb,

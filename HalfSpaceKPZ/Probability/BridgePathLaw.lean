@@ -16,11 +16,11 @@ namespace HalfSpaceKPZ
 
 variable {I : Type*} [LinearOrder I]
 
-private def bridgeCoordinates (J : Finset I) : (Fin J.card → ℝ) ≃ᵐ (J → ℝ) :=
+@[expose] def bridgeCoordinates (J : Finset I) : (Fin J.card → ℝ) ≃ᵐ (J → ℝ) :=
   MeasurableEquiv.piCongrLeft (fun _ : J ↦ ℝ) (J.orderIsoOfFin rfl).toEquiv
 
 /-- A heat-kernel bridge law on a finite set of dated coordinates. -/
-def bridgeFiniteLaw (p : ℝ → ℝ → ℝ → ℝ) (a b : SpaceTime) (time : I → ℝ)
+@[expose] def bridgeFiniteLaw (p : ℝ → ℝ → ℝ → ℝ) (a b : SpaceTime) (time : I → ℝ)
     (J : Finset I) : Measure (J → ℝ) :=
   (bridgeSkeletonLaw (p := p) a b (fun j ↦ time (J.orderIsoOfFin rfl j).val)).map (bridgeCoordinates J)
 

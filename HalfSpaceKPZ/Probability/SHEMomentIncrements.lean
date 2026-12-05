@@ -71,7 +71,7 @@ private theorem sq_weightedChainProfile_uniform_le {q ε T : ℝ}
   rw [mul_assoc, mul_assoc]
   exact mul_le_mul_of_nonneg_left ((mul_le_mul h₁ h₂ hgap (by positivity)).trans_eq (by ring)) hs
 
-private theorem summable_sqrt_pow_mul_timeGapIntegral {β T A : ℝ} (hβ : 0 < β) (hT : 0 < T) (hA : 0 ≤ A) :
+theorem summable_sqrt_pow_mul_timeGapIntegral {β T A : ℝ} (hβ : 0 < β) (hT : 0 < T) (hA : 0 ≤ A) :
     Summable (fun n ↦ √(A^n * timeGapIntegral β (List.replicate n (1/2)) T)) := by
   let V (n : ℕ) := A^n * timeGapIntegral β (List.replicate n (1/2)) T
   have hV (n : ℕ) : 0 ≤ V n := by

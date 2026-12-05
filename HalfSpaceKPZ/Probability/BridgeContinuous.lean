@@ -52,7 +52,8 @@ private theorem bridgePathLaw_increment {p : ℝ → ℝ → ℝ → ℝ} {a b :
   rw [← integral_map hE.aemeasurable hfm.aestronglyMeasurable, hmap, hr]
   exact hM.2
 
-private theorem exists_continuous_bridgeModification {p : ℝ → ℝ → ℝ → ℝ} {a b : SpaceTime}
+/-- The canonical coordinate process of a heat bridge admits a continuous, jointly measurable modification. -/
+theorem exists_continuous_bridgeModification {p : ℝ → ℝ → ℝ → ℝ} {a b : SpaceTime}
     {P : Measure (Ioo a.2 b.2 → ℝ)} [IsProbabilityMeasure P]
     (hP : IsProjectiveLimit P (bridgeFiniteLaw p a b (Subtype.val : Ioo a.2 b.2 → ℝ)))
     (H : GaussianKernelBound p (b.2-a.2)) (hpos : 0 < p (b.2-a.2) a.1 b.1) :

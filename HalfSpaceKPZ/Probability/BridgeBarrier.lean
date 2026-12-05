@@ -285,7 +285,8 @@ theorem measurable_brownianBridgePath (T : ℝ≥0) (x y : ℝ) : Measurable (br
   exact ((ContinuousMap.measurable_eval (Y := ℝ) t).sub
     ((ContinuousMap.measurable_eval (Y := ℝ) T).const_mul _)).add_const _
 
-private theorem measurePreserving_neg_brownianPath :
+/-- Reflection in space preserves the canonical Brownian path measure. -/
+theorem measurePreserving_neg_brownianPath :
     MeasurePreserving (fun p : C(ℝ≥0, ℝ) ↦ -p) brownianPathLaw brownianPathLaw := by
   have hm : Measurable (fun p : C(ℝ≥0, ℝ) ↦ -p) := ContinuousMap.measurable_iff_eval.mpr fun t ↦ by
     simpa only [neg_apply, Pi.neg_def] using (ContinuousMap.measurable_eval (Y := ℝ) t).neg
@@ -337,7 +338,7 @@ theorem measure_brownianBridgePath_nonneg {x y : ℝ} (hx : 0 < x) (hy : 0 < y)
   ring
 
 /-- The bridge from `x` to `y` with diffusion coefficient `σ ^ 2`. -/
-noncomputable def scaledBrownianBridgePath (σ : ℝ) (T : ℝ≥0) (x y : ℝ)
+@[expose] noncomputable def scaledBrownianBridgePath (σ : ℝ) (T : ℝ≥0) (x y : ℝ)
     (p : C(ℝ≥0, ℝ)) : C(ℝ≥0, ℝ) :=
   σ • brownianBridgePath T (x / σ) (y / σ) p
 
