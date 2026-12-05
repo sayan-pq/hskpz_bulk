@@ -1,8 +1,8 @@
 # Lean proof blueprint for Half-space KPZ equation in the bulk
 
 **Targets** Theorem 1.3 and all three parts of Theorem 1.4 of Das, He, and Tao.  
-**Source** [my_v5.pdf](my_v5.pdf), 28 pages. Page numbers below are the manuscript's printed pages.
-**Source SHA-256** `acbfd13041208678192f5b2af77806ed1d2fa5de2a348e52e9c1bd1ec9bb8db9`  
+**Source** [HSKPZ_bulk.pdf](HSKPZ_bulk.pdf), 29 pages. The proof graph retains printed page references from [the previous draft](https://github.com/sayan-pq/hskpz_bulk/blob/655e03e6348654d6d2311550a15c50918b1ecb66/my_v5.pdf).\
+**Source SHA-256** `231350dba6500c8ed18ad4f4c5ac3e87c3e078f3a67689de964303e271ab574a`\
 **Mathlib surveyed** `f32678fb6cd34a4a6cd8eb0f89cab6197b079716` from the local `mathlib4` checkout.
 
 ## How to read the graph
