@@ -14,7 +14,7 @@ open Real Set MeasureTheory
 
 namespace HalfSpaceKPZ.Polymer
 
-private theorem sum_int_gaussian_sub_le (s : Finset ℤ) (i : ℤ) {b : ℝ} (hb : 0 < b) :
+theorem sum_int_gaussian_sub_le (s : Finset ℤ) (i : ℤ) {b : ℝ} (hb : 0 < b) :
     (∑ j ∈ s, exp (-b * ((j - i : ℤ) : ℝ) ^ 2)) ≤ 1 + sqrt (π / b) := by
   let f (x : ℝ) := exp (-b * x ^ 2)
   have hf : ∀ x : ℝ, 0 ≤ f x := fun x ↦ (exp_pos _).le

@@ -283,6 +283,12 @@ private theorem partition_reversePathSite (w : Site → ℝ) (p q : Site) :
     rw [hcomp, List.map_reverse, List.prod_reverse]
   · simp [he]
 
+/-- Reversing both the time coordinates and the lattice word preserves the
+partition with the correspondingly reindexed weights. -/
+theorem partition_reverse_time (w : Site → ℝ) (p q : Site) :
+    partition (fun r : Site ↦ w (-r.2,-r.1)) (-q.2,-q.1) (-p.2,-p.1) = partition w p q :=
+  partition_reversePathSite w p q
+
 /-- Moving the end farther from the wall increases the fraction of avoiding
 paths, with a fixed start and a common end time. -/
 theorem partition_positiveSite_cross_end {w : Site → ℝ} (hw : ∀ v, 0 ≤ w v)

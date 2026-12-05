@@ -19,6 +19,59 @@ abbrev NonnegativePosition := {z : ℤ // 0 ≤ z}
 def robinDepartureUniverse (p q : Site) : Finset Site :=
   Finset.univ.biUnion (fun word : Fin (stepCount p q) → Bool ↦ (vertices p (List.ofFn word)).dropLast.toFinset)
 
+theorem robinDepartureUniverse_eq_of_end_time_eq (p : Site) {q q' : Site}
+    (h : time q = time q') : robinDepartureUniverse p q = robinDepartureUniverse p q' := by
+  have hcount : stepCount p q = stepCount p q' := by unfold stepCount; rw [h]
+  exact congrArg (fun k : ℕ ↦ Finset.univ.biUnion
+    (fun word : Fin k → Bool ↦ (vertices p (List.ofFn word)).dropLast.toFinset)) hcount
+
+/-- Extending the allowed duration preserves every possible departure site. -/
+theorem robinDepartureUniverse_mono_of_end_time_le (p : Site) {q q' : Site}
+    (h : time q ≤ time q') : robinDepartureUniverse p q ⊆ robinDepartureUniverse p q' := by
+  have hcount : stepCount p q ≤ stepCount p q' := Int.toNat_le_toNat (sub_le_sub_right h _)
+  unfold robinDepartureUniverse
+  intro v hv
+  obtain ⟨word,_,hw⟩ := Finset.mem_biUnion.mp hv
+  let a := stepCount p q'-stepCount p q
+  have he : stepCount p q+a = stepCount p q' := Nat.add_sub_of_le hcount
+  let extWord : Fin (stepCount p q') → Bool := Fin.append word (fun _ : Fin a ↦ false) ∘ Fin.cast he.symm
+  refine Finset.mem_biUnion.mpr ⟨extWord,Finset.mem_univ _,?_⟩
+  have hw' : List.ofFn extWord = List.ofFn word ++ List.ofFn (fun _ : Fin a ↦ false) := by
+    rw [← List.ofFn_fin_append]
+    exact (List.ofFn_congr he (Fin.append word (fun _ : Fin a ↦ false))).symm
+  rw [hw',departures_append,List.toFinset_append,Finset.mem_union]
+  exact Or.inl hw
+
+/-- Cutting down the terminal time keeps precisely the earlier departures. -/
+theorem robinDepartureUniverse_eq_filter_of_end_time_le (p : Site) {q q' : Site}
+    (hpq : time p ≤ time q) (ht : time q ≤ time q') :
+    robinDepartureUniverse p q = (robinDepartureUniverse p q').filter (fun v ↦ time v < time q) := by
+  classical
+  ext v
+  constructor
+  · intro hv
+    refine Finset.mem_filter.mpr ⟨robinDepartureUniverse_mono_of_end_time_le p ht hv,?_⟩
+    obtain ⟨w,_,hw⟩ := Finset.mem_biUnion.mp hv
+    have h := time_lt_of_mem_departures (List.mem_toFinset.mp hw)
+    rwa [time_endpoint,List.length_ofFn,time_add_stepCount hpq] at h
+  · intro hv
+    obtain ⟨hv,htv⟩ := Finset.mem_filter.mp hv
+    obtain ⟨w,_,hw⟩ := Finset.mem_biUnion.mp hv
+    let a := stepCount p q'-stepCount p q
+    have hcount : stepCount p q ≤ stepCount p q' := Int.toNat_le_toNat (sub_le_sub_right ht _)
+    have he : stepCount p q+a = stepCount p q' := Nat.add_sub_of_le hcount
+    let f : Fin (stepCount p q+a) → Bool := w ∘ Fin.cast he
+    let w₁ (i : Fin (stepCount p q)) := f (i.castLE (Nat.le_add_right _ _))
+    let w₂ (i : Fin a) := f (i.natAdd (stepCount p q))
+    have hEq : List.ofFn w = List.ofFn w₁ ++ List.ofFn w₂ :=
+      (List.ofFn_congr he.symm w).trans (List.ofFn_add (f := f))
+    rw [hEq,departures_append,List.toFinset_append,Finset.mem_union] at hw
+    rcases hw with hw|hw
+    · exact Finset.mem_biUnion.mpr ⟨w₁,Finset.mem_univ _,hw⟩
+    · have h := time_le_of_mem_vertices ((List.dropLast_sublist _).subset (List.mem_toFinset.mp hw))
+      rw [time_endpoint,List.length_ofFn,time_add_stepCount hpq] at h
+      exact (not_lt_of_ge h htv).elim
+
 theorem departures_subset_robinDepartureUniverse (p q : Site) (word : Fin (stepCount p q) → Bool) :
     (vertices p (List.ofFn word)).dropLast.toFinset ⊆ robinDepartureUniverse p q := by
   intro v hv

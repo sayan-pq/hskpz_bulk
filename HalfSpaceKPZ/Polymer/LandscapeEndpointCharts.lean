@@ -31,7 +31,7 @@ structure LandscapeEndpointChart where
         continuous_const.add (continuous_const.mul (continuous_subtypeVal.comp (continuous_apply i)))
       exact ((h 0).prodMk (h 1) |>.prodMk ((h 2).prodMk (h 3))).subtype_mk _⟩
 
-private def endpointCoordinate (e : SHEEndpointDomain univ) : Fin 4 → ℝ :=
+@[expose] def endpointCoordinate (e : SHEEndpointDomain univ) : Fin 4 → ℝ :=
   ![e.val.1.1,e.val.1.2,e.val.2.1,e.val.2.2]
 
 private theorem continuous_endpointCoordinate (i : Fin 4) :
@@ -48,7 +48,7 @@ private theorem endpointCoordinate_injective : Function.Injective endpointCoordi
   exact Prod.ext (Prod.ext (congrFun h 0) (congrFun h 1))
     (Prod.ext (congrFun h 2) (congrFun h 3))
 
-private theorem endpointCoordinate_chartPoint (b : LandscapeEndpointChart)
+theorem endpointCoordinate_chartPoint (b : LandscapeEndpointChart)
     (u : UnitCube (Fin 4)) (i : Fin 4) :
     endpointCoordinate (b.point u) i = b.lower i+b.width i*(u i:ℝ) := by
   fin_cases i <;> rfl
@@ -62,7 +62,7 @@ theorem LandscapeEndpointChart.injective_point (b : LandscapeEndpointChart) :
   rw [endpointCoordinate_chartPoint,endpointCoordinate_chartPoint] at he
   exact mul_left_cancel₀ (b.width_pos i).ne' (add_left_cancel he)
 
-private theorem mem_range_chartPoint {b : LandscapeEndpointChart} {e : SHEEndpointDomain univ}
+theorem mem_range_chartPoint {b : LandscapeEndpointChart} {e : SHEEndpointDomain univ}
     (h : ∀ i, endpointCoordinate e i ∈ Icc (b.lower i) (b.lower i+b.width i)) :
     e ∈ range b.point := by
   let u (i : Fin 4) : Icc (0:ℝ) 1 :=

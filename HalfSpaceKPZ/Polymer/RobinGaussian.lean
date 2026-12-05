@@ -16,7 +16,7 @@ open MeasureTheory Real Set
 
 namespace HalfSpaceKPZ.Polymer
 
-private theorem coefficient_bounds {A N : ℝ} (hN : 0 < N) (hlarge : 2 * |A| ≤ sqrt N) :
+theorem robinImageCoefficient_bounds {A N : ℝ} (hN : 0 < N) (hlarge : 2 * |A| ≤ sqrt N) :
     1 / 2 ≤ sqrt N / (sqrt N + A) ∧
       0 ≤ robinImageCoefficient A N ∧ robinImageCoefficient A N ≤ 3 ∧
       |robinImageCoefficient A N ^ 2 - 1| ≤ 16 * |A| / sqrt N := by
@@ -70,7 +70,7 @@ private theorem reflectedTiltedTransition_le_gaussian_of_integral
   have hrootn : 0 < sqrt (n : ℝ) := sqrt_pos.2 (by exact_mod_cast hn)
   have hden : 0 < s + A := by linarith [neg_abs_le A]
   obtain ⟨hm, hr0, hr3, hrabs⟩ :=
-    coefficient_bounds (A := A) (N := (N : ℝ)) (by exact_mod_cast hN) hlarge
+    robinImageCoefficient_bounds (A := A) (N := (N : ℝ)) (by exact_mod_cast hN) hlarge
   change 1 / 2 ≤ m at hm
   change 0 ≤ r at hr0
   change r ≤ 3 at hr3

@@ -20,7 +20,7 @@ chamber of Proposition 4.2. -/
   ⨆ e : bridgeComparisonDomain a b c, ENNReal.ofReal
     |Real.log (R.kernel e.val ω) - Real.log (F.kernel (fullSHEEndpointOfHalfLine e.val) ω)|
 
-private theorem nonempty_bridgeComparisonDomain {a b : SpaceTime} (hab : a.2 < b.2)
+theorem nonempty_bridgeComparisonDomain {a b : SpaceTime} (hab : a.2 < b.2)
     {c : ℝ} (hc : 0 ≤ c) : Nonempty (bridgeComparisonDomain a b c) := by
   let s := (2*a.2+b.2)/3
   let t := (a.2+2*b.2)/3

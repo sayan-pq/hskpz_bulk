@@ -66,7 +66,7 @@ theorem integral_independent_product_pair {ι Ω : Type*} [DecidableEq ι] [Meas
       · simp only [Y, Function.comp_apply, transform, ite_eq_left h]
       · simp only [Y, Function.comp_apply, transform, ite_eq_right h]
 
-private theorem integrable_independent_finsetProd {ι Ω : Type*} [DecidableEq ι]
+theorem integrable_independent_finsetProd {ι Ω : Type*} [DecidableEq ι]
     [MeasurableSpace Ω] {μ : Measure Ω} (X : ι → Ω → ℝ) (hind : iIndepFun X μ)
     (hmeas : ∀ i, Measurable (X i)) (hint : ∀ i, Integrable (X i) μ) (S : Finset ι) :
     Integrable (fun ω ↦ ∏ i ∈ S, X i ω) μ := by

@@ -1,12 +1,14 @@
 module
 
 public import HalfSpaceKPZ.Probability.PathLaws
+public import Mathlib.Topology.ContinuousMap.SecondCountableSpace
 
 /-! # Finite-dimensional determination of joint laws of continuous paths -/
 
 public section
 
-open MeasureTheory Set
+open Filter MeasureTheory Set
+open scoped Topology
 
 namespace HalfSpaceKPZ
 
@@ -54,6 +56,44 @@ theorem measure_eq_of_map_finset_pathProductEvaluation_eq {I : Type*} {D : I →
   simp_rw [ContinuousMap.measurableSpace_eq_iSup_comap_eval,MeasurableSpace.comap_iSup,MeasurableSpace.comap_comp]
   exact iSup_sigma (f := fun x : Σ i,D i ↦
     MeasurableSpace.comap (fun f : ∀ i, C(D i,ℝ) ↦ f x.1 x.2) inferInstance)
+
+/-- Tightness and convergence of all tagged finite evaluations identify
+weak convergence of a finite family of continuous fields. -/
+theorem tendsto_pathProductLaw_of_isTightMeasureSet_of_map_finset_tendsto
+    {I ι : Type*} [Fintype I] {D : I → Type*}
+    [∀ i, TopologicalSpace (D i)] [∀ i, SecondCountableTopology (D i)]
+    [∀ i, LocallyCompactSpace (D i)]
+    {l : Filter ι} {μ : ι → ProbabilityMeasure (∀ i, C(D i, ℝ))}
+    {ν : ProbabilityMeasure (∀ i, C(D i, ℝ))}
+    (hT : IsTightMeasureSet (range fun i ↦ (μ i : Measure (∀ j, C(D j,ℝ)))))
+    (h : ∀ s : Finset (Σ i, D i), Tendsto (fun i ↦ (μ i).map (s.restrict ∘ pathProductEvaluation)) l
+      (𝓝 (ν.map (s.restrict ∘ pathProductEvaluation)))) : Tendsto μ l (𝓝 ν) := by
+  obtain rfl | _ := l.eq_or_neBot
+  · exact tendsto_bot
+  have hc : IsCompact (closure (range μ)) := by
+    apply isCompact_closure_of_isTightMeasureSet
+    convert hT using 1
+    ext p
+    constructor
+    · rintro ⟨q,⟨i,rfl⟩,rfl⟩
+      exact ⟨i,rfl⟩
+    · rintro ⟨i,rfl⟩
+      exact ⟨μ i,mem_range_self i,rfl⟩
+  refine (Filter.tendsto_iff_ultrafilter _ _ _).2 fun U hU ↦ ?_
+  have hmem : Filter.map μ (U : Filter ι) ≤ 𝓟 (range μ) :=
+    le_principal_iff.mpr (mem_map.2 (Eventually.of_forall fun i ↦ mem_range_self i))
+  obtain ⟨ν', -, hν' : Tendsto μ _ _⟩ := hc.ultrafilter_le_nhds (U.map μ)
+    (hmem.trans (monotone_principal subset_closure))
+  have hEq : ν' = ν := by
+    apply ProbabilityMeasure.toMeasure_injective
+    apply measure_eq_of_map_finset_pathProductEvaluation_eq
+    intro s
+    have he : Continuous (s.restrict ∘ pathProductEvaluation) :=
+      continuous_pi fun x ↦ (continuous_eval_const x.val.2).comp (continuous_apply x.val.1)
+    have hpush := tendsto_nhds_unique
+      (ProbabilityMeasure.tendsto_map_of_tendsto_of_continuous μ ν' hν' he) ((h s).comp hU)
+    exact congrArg (fun p : ProbabilityMeasure (s → ℝ) ↦ (p : Measure (s → ℝ))) hpush
+  exact hEq ▸ hν'
 
 private def pathPairEvaluation {D E : Type*} [TopologicalSpace D] [TopologicalSpace E]
     (p : C(D,ℝ) × C(E,ℝ)) : D ⊕ E → ℝ := Sum.elim (⇑p.1) (⇑p.2)

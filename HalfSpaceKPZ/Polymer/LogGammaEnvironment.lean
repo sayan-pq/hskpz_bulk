@@ -59,6 +59,10 @@ theorem map_environment_coordinate {θ : ℝ} (hθ : 0 < θ) (i : Site ⊕ ℤ) 
   unfold environmentLaw
   exact Measure.infinitePi_map_eval _ i
 
+theorem map_environment_diagonal_uniform {θ : ℝ} (hθ : 0 < θ) (j : ℤ) :
+    (environmentLaw θ).map (fun ω ↦ ω (.inr j)) = unitUniform :=
+  map_environment_coordinate hθ (.inr j)
+
 /-- The full-space weights use the bulk coordinates directly. -/
 @[expose] def bulkWeight (ω : Environment) (p : Site) : ℝ :=
   ω (.inl p)
@@ -69,6 +73,11 @@ theorem measurable_environment_bulkWeight (p : Site) : Measurable (fun ω ↦ bu
 /-- Every boundary parameter uses the same uniform draw at a given diagonal site. -/
 noncomputable def boundaryWeight (θ α : ℝ) (ω : Environment) (j : ℤ) : ℝ :=
   quantile (inverseGammaMeasure (θ + α)) (ω (.inr j))
+
+theorem boundaryWeight_eq_of_uniform_eq (θ α : ℝ) {ω ω' : Environment} {j j' : ℤ}
+    (h : ω (.inr j) = ω' (.inr j')) : boundaryWeight θ α ω j = boundaryWeight θ α ω' j' := by
+  unfold boundaryWeight
+  rw [h]
 
 theorem measurable_environment_boundaryWeight (θ α : ℝ) (j : ℤ) :
     Measurable (fun ω ↦ boundaryWeight θ α ω j) :=

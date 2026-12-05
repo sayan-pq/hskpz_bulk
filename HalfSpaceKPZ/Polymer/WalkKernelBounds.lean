@@ -13,7 +13,7 @@ open Real
 
 namespace HalfSpaceKPZ.Polymer
 
-private theorem reflectedTiltedTransition_eq_zero_of_negative (m : ℝ) (n : ℕ) (i j : ℤ)
+theorem reflectedTiltedTransition_eq_zero_of_negative (m : ℝ) (n : ℕ) (i j : ℤ)
     (h : i < 0 ∨ j < 0) : reflectedTiltedTransition m n i j = 0 := by
   rw [reflectedTiltedTransition]
   refine Finset.sum_eq_zero fun w _ ↦ ?_
@@ -459,7 +459,7 @@ private theorem sum_inv_sqrt_nat_succ_le (r : ℕ) :
       nlinarith only [h₁, h₂, h₃]
     linarith
 
-private theorem sum_bulkGapMass_short_le (ℓ r : ℕ) {C b : ℝ} (hC : 0 ≤ C) (hb : 0 ≤ b) :
+theorem sum_bulkGapMass_short_le (ℓ r : ℕ) {C b : ℝ} (hC : 0 ≤ C) (hb : 0 ≤ b) :
     (∑ d : Fin (ℓ + 1), if (d : ℕ) ≤ r then robinOverlapGapMass C b 0 false d else 0) ≤
       b * (1 + 2 * C * sqrt r) := by
   classical
@@ -481,6 +481,36 @@ private theorem sum_bulkGapMass_short_le (ℓ r : ℕ) {C b : ℝ} (hC : 0 ≤ C
     _ ≤ b + (b * C) * (2 * sqrt r) := add_le_add_right
       (hsum.trans (mul_le_mul_of_nonneg_left (sum_inv_sqrt_nat_succ_le r) (mul_nonneg hb hC))) b
     _ = _ := by ring
+
+/-- A modified leg uses the original mass at short durations and an improved
+bound at long durations. The discount is kept on the long durations. -/
+theorem sum_discounted_modified_bulkGapMass_le (ℓ r : ℕ) {C a b ε M : ℝ}
+    (hC : 0 ≤ C) (ha : 0 < a) (hb : 0 ≤ b) (hε : 0 ≤ ε) (hM : 0 ≤ M) (f : Fin (ℓ+1) → ℝ)
+    (hshort : ∀ d : Fin (ℓ+1), (d:ℕ) ≤ r → f d ≤ M*robinOverlapGapMass C b 0 false d)
+    (hlong : ∀ d : Fin (ℓ+1), r < (d:ℕ) → f d ≤ ε*robinOverlapGapMass C b 0 false d) :
+    (∑ d : Fin (ℓ+1), exp (-(a*(d:ℕ)))*f d) ≤
+      M*(b*(1+2*C*sqrt r))+ε*(b*(1+C*(1+sqrt (π/a)))) := by
+  classical
+  let w (d : Fin (ℓ+1)) := robinOverlapGapMass C b 0 false d
+  have hw (d : Fin (ℓ+1)) : 0 ≤ w d := robinOverlapGapMass_nonneg hC hb le_rfl false d
+  have hFull : (∑ d : Fin (ℓ+1), exp (-(a*(d:ℕ)))*w d) ≤ b*(1+C*(1+sqrt (π/a))) := by
+    simpa only [Bool.false_eq_true,ite_false,w] using
+      sum_discounted_robinOverlapGapMass_le ℓ hC ha hb le_rfl false
+  calc
+    _ ≤ ∑ d : Fin (ℓ+1), (M*(if (d:ℕ) ≤ r then w d else 0)+ε*(exp (-(a*(d:ℕ)))*w d)) := by
+      refine Finset.sum_le_sum fun d _ ↦ ?_
+      by_cases hd : (d:ℕ) ≤ r
+      · rw [ite_eq_left hd]
+        exact (((mul_le_mul_of_nonneg_left (hshort d hd) (exp_nonneg _)).trans
+          (mul_le_of_le_one_left (mul_nonneg hM (hw d)) (exp_le_one_iff.mpr (neg_nonpos.mpr
+            (mul_nonneg ha.le (Nat.cast_nonneg _)))))).trans (le_add_of_nonneg_right (by positivity [hw d])))
+      · rw [ite_eq_right hd,mul_zero,zero_add]
+        exact (mul_le_mul_of_nonneg_left (hlong d (lt_of_not_ge hd)) (exp_nonneg _)).trans_eq (by ring)
+    _ = M*(∑ d : Fin (ℓ+1), if (d:ℕ) ≤ r then w d else 0)+
+        ε*(∑ d : Fin (ℓ+1), exp (-(a*(d:ℕ)))*w d) := by
+      rw [Finset.sum_add_distrib,Finset.mul_sum,Finset.mul_sum]
+    _ ≤ _ := add_le_add (mul_le_mul_of_nonneg_left (sum_bulkGapMass_short_le ℓ r hC hb) hM)
+      (mul_le_mul_of_nonneg_left hFull hε)
 
 /-- At fixed positive order the squared mass of cells with one designated gap
 at most r is at most a constant times the sum of N⁻¹/² and √(r/N). -/
