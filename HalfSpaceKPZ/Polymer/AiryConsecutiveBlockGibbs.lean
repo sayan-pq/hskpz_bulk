@@ -281,7 +281,7 @@ theorem comap_airyConsecutiveBlockExterior_eq_full (u m : ℕ) (a : ℝ) (T : �
   brownianBridgeBandBlockParameters (airyConsecutiveBlockIndex u m)
     (airyTopBlockBridgeParameters (u+m) a T v.1) (brownianBridgeWindowExtend T v.2)
 
-private theorem measurable_airyConsecutiveBlockBandParameters (u m : ℕ) (a : ℝ) (T : ℝ≥0) :
+theorem measurable_airyConsecutiveBlockBandParameters (u m : ℕ) (a : ℝ) (T : ℝ≥0) :
     Measurable (airyConsecutiveBlockBandParameters u m a T) := by
   let : LocallyCompactSpace (Iic a ∪ Ici (a+(T:ℝ)) : Set ℝ) :=
     (isClosed_Iic.union isClosed_Ici).locallyCompactSpace
@@ -289,7 +289,7 @@ private theorem measurable_airyConsecutiveBlockBandParameters (u m : ℕ) (a : �
     ((continuous_airyTopBlockBridgeParameters (u+m) a T).measurable.prodMap
       (measurable_brownianBridgeWindowExtend T))
 
-private theorem airyConsecutiveBlockBandParameters_upper (u m : ℕ) (a : ℝ) (T : ℝ≥0)
+theorem airyConsecutiveBlockBandParameters_upper (u m : ℕ) (a : ℝ) (T : ℝ≥0)
     (f : ℕ → C(ℝ,ℝ)) (i : Fin u) (t : ℝ≥0) (ht : t ≤ T) :
     (airyConsecutiveBlockBandParameters u m a T (airyConsecutiveBlockExterior u m a T f)).2.2.2 i t =
       f i.val (a+(t:ℝ)) := by
@@ -322,7 +322,7 @@ A top block has no upper barrier. -/
         (airyConsecutiveBlockNearestParameters u m a T)
         (measurable_airyConsecutiveBlockNearestParameters u m a T)).map (brownianBridgeWindowRestrict T)
 
-private theorem airyConsecutiveBlockBridgeKernel_apply (u m : ℕ) (a : ℝ) {T : ℝ≥0}
+theorem airyConsecutiveBlockBridgeKernel_apply (u m : ℕ) (a : ℝ) {T : ℝ≥0}
     (hT : 0 < T) (v : AiryConsecutiveBlockExterior u m a T) :
     airyConsecutiveBlockBridgeKernel u m a hT v =
       (brownianAvoidingBridgeFamilyKernel (Real.sqrt 2) hT
@@ -331,7 +331,7 @@ private theorem airyConsecutiveBlockBridgeKernel_apply (u m : ℕ) (a : ℝ) {T 
     Kernel.comap_apply,brownianBridgeBandBlockKernel_apply]
   rfl
 
-private theorem airyConsecutiveBlockNearestBridgeKernel_apply_succ (u m : ℕ) (a : ℝ) {T : ℝ≥0}
+theorem airyConsecutiveBlockNearestBridgeKernel_apply_succ (u m : ℕ) (a : ℝ) {T : ℝ≥0}
     (hT : 0 < T) (v : AiryConsecutiveBlockExterior (u+1) m a T) :
     airyConsecutiveBlockNearestBridgeKernel (u+1) m a hT v =
       (brownianAvoidingBridgeFamilyKernel (Real.sqrt 2) hT
@@ -344,7 +344,7 @@ private instance (u m : ℕ) (a : ℝ) {T : ℝ≥0} (hT : 0 < T) :
   unfold airyConsecutiveBlockBridgeKernel
   apply Kernel.IsMarkovKernel.map _ (measurable_brownianBridgeWindowRestrict T)
 
-private instance (u m : ℕ) (a : ℝ) {T : ℝ≥0} (hT : 0 < T) :
+instance (u m : ℕ) (a : ℝ) {T : ℝ≥0} (hT : 0 < T) :
     IsMarkovKernel (airyConsecutiveBlockNearestBridgeKernel u m a hT) := by
   cases u
   · rw [airyConsecutiveBlockNearestBridgeKernel]
@@ -352,8 +352,10 @@ private instance (u m : ℕ) (a : ℝ) {T : ℝ≥0} (hT : 0 < T) :
   · unfold airyConsecutiveBlockNearestBridgeKernel
     apply Kernel.IsMarkovKernel.map _ (measurable_brownianBridgeWindowRestrict T)
 
-private theorem ae_airyConsecutiveBlockBridgeKernel_eq_nearest (u m : ℕ) (a : ℝ) {T : ℝ≥0} (hT : 0 < T) :
-    airyConsecutiveBlockBridgeKernel u m a hT =ᵐ[parabolicAiryRankedPathLaw.map
+private theorem ae_airyConsecutiveBlockBridgeKernel_eq_nearest {μ : Measure (ℕ → C(ℝ,ℝ))}
+    (hOrder : ∀ᵐ f ∂μ, ∀ x : ℝ, StrictAnti (fun i : ℕ ↦ f i x))
+    (u m : ℕ) (a : ℝ) {T : ℝ≥0} (hT : 0 < T) :
+    airyConsecutiveBlockBridgeKernel u m a hT =ᵐ[μ.map
       (airyConsecutiveBlockExterior u m a T)] airyConsecutiveBlockNearestBridgeKernel u m a hT := by
   cases u with
   | zero =>
@@ -366,16 +368,16 @@ private theorem ae_airyConsecutiveBlockBridgeKernel_eq_nearest (u m : ℕ) (a : 
       (Fin.elim0 : BrownianBridgeFamily 0) (Fin.elim0 : BrownianBridgeFamily 0)
     have mA : MeasurableSet A := measurableSet_brownianBridgeBandEvent T _ _
     have mU : Measurable U := (measurable_airyConsecutiveBlockBandParameters (u+1) m a T).snd.snd.snd
-    have hOrder : ∀ᵐ v ∂parabolicAiryRankedPathLaw.map e, U v ∈ A := by
+    have hUpper : ∀ᵐ v ∂μ.map e, U v ∈ A := by
       apply (ae_map_iff (measurable_airyConsecutiveBlockExterior (u+1) m a T).aemeasurable
         (mU mA)).2
-      filter_upwards [ae_parabolicAiryRankedPathLaw_strict_order] with f hf
+      filter_upwards [hOrder] with f hf
       refine ⟨fun i j hij t ht ↦ ?_,fun _ j ↦ j.elim0,fun _ j ↦ j.elim0⟩
       dsimp only [U,e]
       rw [airyConsecutiveBlockBandParameters_upper _ _ _ _ _ _ _ ht,
         airyConsecutiveBlockBandParameters_upper _ _ _ _ _ _ _ ht]
       exact hf (a+(t:ℝ)) hij
-    filter_upwards [hOrder] with v hv
+    filter_upwards [hUpper] with v hv
     rw [airyConsecutiveBlockBridgeKernel_apply,airyConsecutiveBlockNearestBridgeKernel_apply_succ]
     apply congrArg (Measure.map (brownianBridgeWindowRestrict T))
     let p := airyConsecutiveBlockBandParameters (u+1) m a T v
@@ -385,6 +387,21 @@ private theorem ae_airyConsecutiveBlockBridgeKernel_eq_nearest (u m : ℕ) (a : 
         have h : StrictAnti (fun i ↦ U v i t) := fun i j hij ↦ hv.1 i j hij t ht
         exact h.antitone (Fin.le_last j)⟩)
 
+/-- Consecutive-block Gibbs resampling with just the adjacent exterior walls. -/
+@[expose] def HasVarianceTwoNearestBlockGibbs (μ : Measure (ℕ → C(ℝ,ℝ))) : Prop :=
+  ∀ (u m : ℕ) (a : ℝ) (T : ℝ≥0) (hT : 0 < T),
+    μ.map (fun f ↦ (airyConsecutiveBlockExterior u m a T f,
+      airyConsecutiveBlockWindow u m a T f)) =
+      (μ.map (airyConsecutiveBlockExterior u m a T)).compProd
+        (airyConsecutiveBlockNearestBridgeKernel u m a hT)
+
+/-- In a strictly ordered ensemble the closest upper curve enforces all upper constraints. -/
+theorem hasVarianceTwoNearestBlockGibbs_of_consecutive {μ : Measure (ℕ → C(ℝ,ℝ))}
+    (hOrder : ∀ᵐ f ∂μ, ∀ x : ℝ, StrictAnti (fun i : ℕ ↦ f i x))
+    (hGibbs : HasVarianceTwoConsecutiveBlockGibbs μ) : HasVarianceTwoNearestBlockGibbs μ :=
+  fun u m a T hT ↦ (hGibbs u m a T hT).trans
+    (Measure.compProd_congr (ae_airyConsecutiveBlockBridgeKernel_eq_nearest hOrder u m a hT))
+
 /-- Top-prefix resampling implies the usual nearest-neighbor Gibbs law
 of every consecutive rank block of the parabolic Airy ensemble. -/
 theorem parabolicAiryConsecutiveBlockNearestBrownianGibbs_of_top
@@ -393,7 +410,7 @@ theorem parabolicAiryConsecutiveBlockNearestBrownianGibbs_of_top
       airyConsecutiveBlockWindow u m a T f)) =
       (parabolicAiryRankedPathLaw.map (airyConsecutiveBlockExterior u m a T)).compProd
         (airyConsecutiveBlockNearestBridgeKernel u m a hT) :=
-  (parabolicAiryConsecutiveBlockBrownianGibbs_of_top hTop u m a T hT).trans
-    (Measure.compProd_congr (ae_airyConsecutiveBlockBridgeKernel_eq_nearest u m a hT))
+  hasVarianceTwoNearestBlockGibbs_of_consecutive ae_parabolicAiryRankedPathLaw_strict_order
+    (parabolicAiryConsecutiveBlockBrownianGibbs_of_top hTop) u m a T hT
 
 end HalfSpaceKPZ.Polymer

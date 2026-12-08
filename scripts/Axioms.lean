@@ -8,6 +8,7 @@ run_cmd do
   let allowed := #[``propext, ``Classical.choice, ``Quot.sound]
   let declarations := #[
     ``theorem1_3_of_aggarwalHuang,
+    ``theorem1_3_of_aggarwalHuang_tightTop,
     ``theorem1_4a,
     ``theorem1_4b,
     ``theorem1_4c,

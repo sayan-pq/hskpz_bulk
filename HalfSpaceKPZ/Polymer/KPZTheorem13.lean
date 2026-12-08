@@ -53,11 +53,8 @@ theorem theorem1_3_of_geometricCouplings
   exact ⟨σ,hGeo,theorem1_3_of_blueprintInputs D F R mD mF mR fullOriginSquareFiniteMixedLimit β hβ₀ hβ
     σ (landscapeUnitSheetRationalLimit_of_sheetLimit F mF σ hSheet) μ hμ⟩
 
-/-- Theorem 1.3 under the Airy sheet stabilization identity and the
-Aggarwal–Huang characterization. The ranked KPZ limit follows from the
-checked tightness and Gibbs limit and the parabolic top bound. -/
-theorem theorem1_3_of_airySheetStabilization_and_aggarwalHuang
-    (hStab : AirySheetStabilization) (hAH : AggarwalHuangParabolicCharacterization)
+private theorem theorem1_3_of_airySheetStabilization_and_rankedConvergence
+    (hStab : AirySheetStabilization) (hRanked : WuKPZLineEnsembleConvergence)
     (R : ∀ α : ℝ, ContinuousSHEVersion (robinSHEKernelBound α) (Ici 0))
     (β : Ioi (0 : ℝ) → ℝ) (hβ₀ : ∀ T, 0 < β T) (hβ : Tendsto β atTop atTop)
     (μ : Ioi (0 : ℝ) → ℝ) (hμ : Tendsto (fun T ↦ max (-μ T) 0/β T) atTop (𝓝 0)) :
@@ -66,14 +63,24 @@ theorem theorem1_3_of_airySheetStabilization_and_aggarwalHuang
   obtain ⟨F,mF,_,_⟩ := nonempty_continuousSHEVersion_full.some.exists_jointlyMeasurable
   choose R' mR' _ hR' using fun α ↦ (R α).exists_jointlyMeasurable
   have hGeo := landscapeUnitSheetGeometricCouplings_of_rankedConvergence_reference F mF
-    (wuKPZLineEnsembleConvergence_of_aggarwalHuang hAH)
-    (airySheetReferenceCoupling_of_stabilization hStab)
+    hRanked (airySheetReferenceCoupling_of_stabilization hStab)
   obtain ⟨σ,hσ,L,hL,X,mX,hX,hClip,hLim⟩ :=
     theorem1_3_of_geometricCouplings D F R' mD mF mR' hGeo β hβ₀ hβ μ hμ
   refine ⟨σ,hσ,L,hL,X,mX,?_,hClip,hLim⟩
   intro T
   filter_upwards [hX T,hR' (μ T/(T : ℝ)^(1/3:ℝ))] with ω hXω hRω e
   rw [hXω e,hRω (bulkClippedEndpoints T.property (β T) e)]
+
+/-- Theorem 1.3 under Airy sheet stabilization and the strong
+Aggarwal–Huang characterization. -/
+theorem theorem1_3_of_airySheetStabilization_and_aggarwalHuang
+    (hStab : AirySheetStabilization) (hAH : AggarwalHuangParabolicCharacterization)
+    (R : ∀ α : ℝ, ContinuousSHEVersion (robinSHEKernelBound α) (Ici 0))
+    (β : Ioi (0 : ℝ) → ℝ) (hβ₀ : ∀ T, 0 < β T) (hβ : Tendsto β atTop atTop)
+    (μ : Ioi (0 : ℝ) → ℝ) (hμ : Tendsto (fun T ↦ max (-μ T) 0/β T) atTop (𝓝 0)) :
+    BulkKPZConvergenceToLandscape R β μ :=
+  theorem1_3_of_airySheetStabilization_and_rankedConvergence hStab
+    (wuKPZLineEnsembleConvergence_of_aggarwalHuang hAH) R β hβ₀ hβ μ hμ
 
 /-- Theorem 1.3 with the Aggarwal–Huang characterization as the sole
 deferred input. The Airy sheet stabilization identity follows from DOV Theorem 6.3. -/
@@ -84,5 +91,16 @@ theorem theorem1_3_of_aggarwalHuang
     (μ : Ioi (0 : ℝ) → ℝ) (hμ : Tendsto (fun T ↦ max (-μ T) 0/β T) atTop (𝓝 0)) :
     BulkKPZConvergenceToLandscape R β μ :=
   theorem1_3_of_airySheetStabilization_and_aggarwalHuang airySheetStabilization hAH R β hβ₀ hβ μ hμ
+
+/-- Theorem 1.3 also follows from the nearest-neighbor Gibbs characterization
+for ensembles with a uniformly tight parabolically centered top curve. -/
+theorem theorem1_3_of_aggarwalHuang_tightTop
+    (hAH : AggarwalHuangTightTopCharacterization)
+    (R : ∀ α : ℝ, ContinuousSHEVersion (robinSHEKernelBound α) (Ici 0))
+    (β : Ioi (0 : ℝ) → ℝ) (hβ₀ : ∀ T, 0 < β T) (hβ : Tendsto β atTop atTop)
+    (μ : Ioi (0 : ℝ) → ℝ) (hμ : Tendsto (fun T ↦ max (-μ T) 0/β T) atTop (𝓝 0)) :
+    BulkKPZConvergenceToLandscape R β μ :=
+  theorem1_3_of_airySheetStabilization_and_rankedConvergence airySheetStabilization
+    (wuKPZLineEnsembleConvergence_of_aggarwalHuang_tightTop hAH) R β hβ₀ hβ μ hμ
 
 end HalfSpaceKPZ.Polymer

@@ -46,12 +46,26 @@ about the top curve's finite-dimensional distributions. -/
     ∃ ρ : ProbabilityMeasure (ℝ × ℝ), μ.toMeasure =
       (parabolicAiryRankedPathLaw.prod ρ.toMeasure).map rankedAiryAffineShift
 
-/-- Common parabolically restored one-point marginals imply the
-parabolic-growth hypothesis in the strong characterization. -/
-theorem hasAHParabolicTopBound_of_restored_marginals
+/-- Uniform tightness of the top curve after adding back the parabola. -/
+@[expose] def HasTightParabolicTop (μ : Measure (ℕ → C(ℝ,ℝ))) : Prop :=
+  ∀ ε : ℝ, 0 < ε → ∃ M : ℝ, ∀ t : ℝ,
+    μ.real {f | M < |f 0 t+t^2|} ≤ ε
+
+/-- The tight centered top specialization of Aggarwal–Huang, Corollary 2.11,
+in the same variance-two chart as the KPZ limits. -/
+@[expose] def AggarwalHuangTightTopCharacterization : Prop :=
+  ∀ μ : ProbabilityMeasure (ℕ → C(ℝ,ℝ)),
+    (∀ᵐ f ∂μ.toMeasure, ∀ x : ℝ, StrictAnti (fun i : ℕ ↦ f i x)) →
+    HasVarianceTwoNearestBlockGibbs μ.toMeasure →
+    HasTightParabolicTop μ.toMeasure →
+    ∃ ρ : ProbabilityMeasure ℝ, μ.toMeasure = (parabolicAiryRankedPathLaw.prod ρ.toMeasure).map
+      (fun p ↦ rankedAiryAffineShift (p.1,(0,p.2)))
+
+private theorem exists_uniform_restored_top_measure_tail
     (μ : Measure (ℕ → C(ℝ,ℝ))) (ν : Measure ℝ) [IsProbabilityMeasure ν]
-    (h : ∀ x : ℝ, μ.map (fun f ↦ f 0 x+x^2) = ν) : HasAHParabolicTopBound μ := by
-  intro ε hε
+    (h : ∀ x : ℝ, μ.map (fun f ↦ f 0 x+x^2) = ν) {ε : ℝ} (hε : 0 < ε) :
+    ∃ C : ℝ, 1 < C ∧ ∀ x : ℝ,
+      μ {f | C < |f 0 x+x^2|} ≤ ENNReal.ofReal ε := by
   let U (n : ℕ) : Set ℝ := {t | (n:ℝ)+2 < |t|}
   have mU (n : ℕ) : MeasurableSet (U n) := measurableSet_lt measurable_const (continuous_abs.measurable : Measurable (fun t : ℝ ↦ |t|))
   have hAnti : Antitone U := by
@@ -71,11 +85,31 @@ theorem hasAHParabolicTopBound_of_restored_marginals
   refine ⟨(n:ℝ)+2,by linarith only [Nat.cast_nonneg (α := ℝ) n],fun x ↦ ?_⟩
   let E (f : ℕ → C(ℝ,ℝ)) := f 0 x+x^2
   have mE : Measurable E := ((ContinuousMap.measurable_eval x).comp (measurable_pi_apply (0 : ℕ))).add_const (x^2)
-  have hMap : μ (E ⁻¹' U n) = ν (U n) := by rw [← Measure.map_apply mE (mU n),h x]
-  refine (measure_mono (t := E ⁻¹' U n) ?_).trans (hMap.trans_le hn.le)
+  change μ (E ⁻¹' U n) ≤ ENNReal.ofReal ε
+  rw [← Measure.map_apply mE (mU n),h x]
+  exact hn.le
+
+/-- Common parabolically restored one-point marginals imply the
+parabolic-growth hypothesis in the strong characterization. -/
+theorem hasAHParabolicTopBound_of_restored_marginals
+    (μ : Measure (ℕ → C(ℝ,ℝ))) (ν : Measure ℝ) [IsProbabilityMeasure ν]
+    (h : ∀ x : ℝ, μ.map (fun f ↦ f 0 x+x^2) = ν) : HasAHParabolicTopBound μ := by
+  intro ε hε
+  obtain ⟨C,hC,hTail⟩ := exists_uniform_restored_top_measure_tail μ ν h hε
+  refine ⟨C,hC,fun x ↦ (measure_mono ?_).trans (hTail x)⟩
   intro f hf
-  change ε*x^2+((n:ℝ)+2) < |f 0 x+x^2| at hf
+  change ε*x^2+C < |f 0 x+x^2| at hf
   exact (le_add_of_nonneg_left (mul_nonneg hε.le (sq_nonneg x))).trans_lt hf
+
+/-- Common one-point marginals also give the uniform tightness used in the
+zero-slope characterization. -/
+theorem hasTightParabolicTop_of_restored_marginals
+    (μ : Measure (ℕ → C(ℝ,ℝ))) (ν : Measure ℝ) [IsProbabilityMeasure ν]
+    (h : ∀ x : ℝ, μ.map (fun f ↦ f 0 x+x^2) = ν) : HasTightParabolicTop μ := by
+  intro ε hε
+  obtain ⟨C,_,hC⟩ := exists_uniform_restored_top_measure_tail μ ν h hε
+  exact ⟨C,fun x ↦ (ENNReal.toReal_mono ENNReal.ofReal_ne_top (hC x)).trans_eq
+    (ENNReal.toReal_ofReal hε.le)⟩
 
 private theorem map_parabolicAiryRankedPathLaw_restored_top (x : ℝ) :
     parabolicAiryRankedPathLaw.map (fun f ↦ f 0 x+x^2) = gueTracyWidomMeasure := by
@@ -165,10 +199,12 @@ theorem oyLargeDurationRankedProbabilityLaw_cluster_parabolicTop
     rw [he,Measure.map_id]
   exact ⟨hasAHParabolicTopBound_of_restored_marginals _ _ hTop,hTop⟩
 
-/-- Corollary 25.1 follows from the strong characterization, the
-checked KPZ compact-open tightness and Gibbs limit, and the one-point law. -/
-theorem tendsto_oyLargeDurationRankedProbabilityLaw_of_aggarwalHuang
-    (hAH : AggarwalHuangParabolicCharacterization)
+private theorem tendsto_oyLargeDurationRankedProbabilityLaw_of_identification
+    (hIdentify : ∀ μ : ProbabilityMeasure (ℕ → C(ℝ,ℝ)),
+      (∀ᵐ f ∂μ.toMeasure, ∀ x : ℝ, StrictAnti (fun i : ℕ ↦ f i x)) →
+      HasVarianceTwoConsecutiveBlockGibbs μ.toMeasure →
+      (∀ x : ℝ, μ.toMeasure.map (fun f ↦ f 0 x+x^2) = gueTracyWidomMeasure) →
+      μ.toMeasure = parabolicAiryRankedPathLaw)
     (Z : ContinuousSHEVersion fullSHEKernelBound univ) (mZ : Measurable (Function.uncurry Z.kernel))
     (τ : ℕ → ℝ) (hτ : ∀ n, 0 < τ n) (hScale : Tendsto τ atTop atTop)
     (G : ∀ n, OYGaussianRankedPathVersion (τ n) (hτ n)) :
@@ -185,18 +221,46 @@ theorem tendsto_oyLargeDurationRankedProbabilityLaw_of_aggarwalHuang
   have hτ' := hScale.comp hu.tendsto_atTop
   obtain ⟨hOrder,hG⟩ := oyLargeDurationRankedProbabilityLaw_cluster_hardGibbs Z mZ
     (τ ∘ u) (fun n ↦ hτ (u n)) hτ' (fun n ↦ G (u n)) hU
-  obtain ⟨hBound,hTop⟩ := oyLargeDurationRankedProbabilityLaw_cluster_parabolicTop Z mZ
+  obtain ⟨_,hTop⟩ := oyLargeDurationRankedProbabilityLaw_cluster_parabolicTop Z mZ
     (τ ∘ u) (fun n ↦ hτ (u n)) hτ' (fun n ↦ G (u n)) hU
   have hHard := hasVarianceTwoConsecutiveBlockGibbs_of_top hOrder
     (hasVarianceTwoTopBlockGibbs_of_kpzHardGibbs hG)
-  obtain ⟨ρ,hρ⟩ := hAH μ hOrder hHard hBound
-  exact ProbabilityMeasure.toMeasure_injective (eq_parabolicAiryRankedPathLaw_of_affineShift_of_restored_top ρ _ hρ hTop)
+  exact ProbabilityMeasure.toMeasure_injective (hIdentify μ hOrder hHard hTop)
+
+/-- Corollary 25.1 follows from the strong characterization, the
+checked KPZ compact-open tightness and Gibbs limit, and the one-point law. -/
+theorem tendsto_oyLargeDurationRankedProbabilityLaw_of_aggarwalHuang
+    (hAH : AggarwalHuangParabolicCharacterization)
+    (Z : ContinuousSHEVersion fullSHEKernelBound univ) (mZ : Measurable (Function.uncurry Z.kernel))
+    (τ : ℕ → ℝ) (hτ : ∀ n, 0 < τ n) (hScale : Tendsto τ atTop atTop)
+    (G : ∀ n, OYGaussianRankedPathVersion (τ n) (hτ n)) :
+    Tendsto (fun n ↦ oyLargeDurationRankedProbabilityLaw (G n)) atTop (𝓝 parabolicAiryRankedProbabilityLaw) := by
+  refine tendsto_oyLargeDurationRankedProbabilityLaw_of_identification ?_ Z mZ τ hτ hScale G
+  intro μ hOrder hGibbs hTop
+  obtain ⟨ρ,hρ⟩ := hAH μ hOrder hGibbs (hasAHParabolicTopBound_of_restored_marginals _ _ hTop)
+  exact eq_parabolicAiryRankedPathLaw_of_affineShift_of_restored_top ρ _ hρ hTop
 
 /-- The Aggarwal–Huang characterization supplies the Wu convergence input. -/
 theorem wuKPZLineEnsembleConvergence_of_aggarwalHuang
     (hAH : AggarwalHuangParabolicCharacterization) : WuKPZLineEnsembleConvergence := by
   obtain ⟨Z,mZ,_,_⟩ := nonempty_continuousSHEVersion_full.some.exists_jointlyMeasurable
   exact tendsto_oyLargeDurationRankedProbabilityLaw_of_aggarwalHuang hAH Z mZ
+
+/-- The tight centered top characterization suffices for the ranked KPZ limit. -/
+theorem wuKPZLineEnsembleConvergence_of_aggarwalHuang_tightTop
+    (hAH : AggarwalHuangTightTopCharacterization) : WuKPZLineEnsembleConvergence := by
+  obtain ⟨Z,mZ,_,_⟩ := nonempty_continuousSHEVersion_full.some.exists_jointlyMeasurable
+  refine tendsto_oyLargeDurationRankedProbabilityLaw_of_identification ?_ Z mZ
+  intro μ hOrder hGibbs hTop
+  obtain ⟨ρ,hρ⟩ := hAH μ hOrder (hasVarianceTwoNearestBlockGibbs_of_consecutive hOrder hGibbs)
+    (hasTightParabolicTop_of_restored_marginals _ _ hTop)
+  have mShift : Measurable (fun b : ℝ ↦ ((0:ℝ),b)) := measurable_const.prodMk measurable_id
+  let ρ' := ρ.map (fun b : ℝ ↦ ((0:ℝ),b))
+  have hProd : parabolicAiryRankedPathLaw.prod ρ'.toMeasure =
+      (parabolicAiryRankedPathLaw.prod ρ.toMeasure).map (Prod.map id (fun b : ℝ ↦ ((0:ℝ),b))) := by
+    rw [ProbabilityMeasure.toMeasure_map,← Measure.map_prod_map _ _ measurable_id mShift,Measure.map_id]
+  apply eq_parabolicAiryRankedPathLaw_of_affineShift_of_restored_top ρ' _ ?_ hTop
+  rwa [hProd,Measure.map_map measurable_rankedAiryAffineShift (measurable_id.prodMap mShift)]
 
 /-- The narrow-wedge KPZ top path converges to the canonical parabolic
 Airy top path under the Aggarwal–Huang characterization. -/
