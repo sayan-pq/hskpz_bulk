@@ -19,7 +19,7 @@ The paper studies the half-space KPZ sheet far from the boundary. Under the scal
 
 The [manuscript audit](blueprint.md#revised-manuscript-result-audit) maps all 13 numbered results to their Lean proofs. The [Airy sheet stabilization theorem](HalfSpaceKPZ/Polymer/AirySheetStabilization.lean) and [Dauvergne–Ortmann–Virág Theorem 6.3](HalfSpaceKPZ/Polymer/AiryLastPassageDOV63.lean) are proved in the library.
 
-**Theorem 1.3 is proved unconditionally in Lean.** Both formulations pass the transitive axiom audit with only `propext`, `Classical.choice`, and `Quot.sound`. The proof uses the ported variance-two Aggarwal–Huang characterization for a uniformly tight parabolically centered top curve and verifies that the six-vertex Gibbs and Airy laws agree with the KPZ definitions. [Lean proof](integration/AHTheorem13.lean) · [Upstream characterization](https://github.com/YCL95/six-vertex-airy-lean/blob/9e6b8dd11ea50337a49209352a9624c0ba61f7a5/SixVertexJams/BrownianEdgeIdentification.lean)
+**Theorem 1.3 is proved unconditionally in Lean.** Both formulations pass the transitive axiom audit with only `propext`, `Classical.choice`, and `Quot.sound`. The proof uses the ported variance-two Aggarwal–Huang characterization for a uniformly tight parabolically centered top curve and verifies that the six-vertex Gibbs and Airy laws agree with the KPZ definitions. [Reviewer guide](REVIEW.md) · [Lean proof](integration/AHTheorem13.lean) · [Upstream characterization](https://github.com/YCL95/six-vertex-airy-lean/blob/9e6b8dd11ea50337a49209352a9624c0ba61f7a5/SixVertexJams/BrownianEdgeIdentification.lean)
 
 ## Building and checking the proofs
 
