@@ -1,0 +1,9 @@
+/.lake/
+*.olean
+*.ilean
+*.trace
+*.hash
+*.c
+*.o
+.DS_Store
+Thumbs.db

@@ -1,0 +1,4 @@
+D: 12 rational equalities, including negative, zero, and positive k.
+C: 12 rational equalities, including negative, zero, and positive k.
+AF: 12 rational equalities, including negative, zero, and positive k.
+PASS: 36 exact finite-volume deletion identities.

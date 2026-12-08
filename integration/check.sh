@@ -13,9 +13,15 @@ if [[ ! -f mathlib4/lakefile.lean ]]; then
   exit 1
 fi
 
-git clone --quiet --no-checkout "$source_repo" "$work/six-vertex"
-git -C "$work/six-vertex" checkout --quiet --detach "$revision"
-git -C "$work/six-vertex" apply "$root/integration/six-vertex-ahchar.patch"
+bundled="$root/integration/vendor/six-vertex-airy-lean"
+if [[ $# -eq 0 && -d "$bundled" ]]; then
+  printf 'Using bundled six-vertex source at revision %s with the compatibility patch applied.\n' "$revision"
+  cp -a -- "$bundled" "$work/six-vertex"
+else
+  git clone --quiet --no-checkout "$source_repo" "$work/six-vertex"
+  git -C "$work/six-vertex" checkout --quiet --detach "$revision"
+  git -C "$work/six-vertex" apply "$root/integration/six-vertex-ahchar.patch"
+fi
 ln -s "$(realpath mathlib4)" "$work/six-vertex/mathlib4"
 sed 's/"name": "halfSpaceKPZ"/"name": "aggarwal_huang"/' \
   lake-manifest.json > "$work/six-vertex/lake-manifest.json"

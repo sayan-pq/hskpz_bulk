@@ -1,0 +1,78 @@
+Project modules: 3337. External direct imports: 401.
+Executable helper excluded from logical replay: SixVertexJams.Transfer.chain._unsafe_rec
+Replayed 50/3337 modules, 3174 declarations.
+Executable helper excluded from logical replay: SixVertexJams.Spectral.Reference.recursiveMonicPolynomial._unsafe_rec
+Replayed 100/3337 modules, 4479 declarations.
+Replayed 150/3337 modules, 5730 declarations.
+Executable helper excluded from logical replay: SixVertexJams.Brownian.dyadicIncrement._unsafe_rec
+Executable helper excluded from logical replay: SixVertexJams.Brownian.noiseHistory._unsafe_rec
+Replayed 200/3337 modules, 6585 declarations.
+Executable helper excluded from logical replay: _private.SixVertexJams.GeometricBurke.0.SixVertexJams.GeometricLPP.unsweepRow._unsafe_rec
+Executable helper excluded from logical replay: SixVertexJams.GeometricLPP.sweepRow._unsafe_rec
+Executable helper excluded from logical replay: SixVertexJams.GeometricLPP.sweepRectangle._unsafe_rec
+Executable helper excluded from logical replay: _private.SixVertexJams.GeometricBurkeRectangle.0.SixVertexJams.GeometricLPP.unsweepRectangle._unsafe_rec
+Replayed 250/3337 modules, 7463 declarations.
+Executable helper excluded from logical replay: SixVertexJams.GeometricLPP.incrementProfile._unsafe_rec
+Executable helper excluded from logical replay: SixVertexJams.GeometricLPP.passageTop._unsafe_rec
+Replayed 300/3337 modules, 8473 declarations.
+Replayed 350/3337 modules, 9055 declarations.
+Replayed 400/3337 modules, 9802 declarations.
+Replayed 450/3337 modules, 10456 declarations.
+Replayed 500/3337 modules, 11151 declarations.
+Replayed 550/3337 modules, 12061 declarations.
+Replayed 600/3337 modules, 13054 declarations.
+Replayed 650/3337 modules, 13782 declarations.
+Replayed 700/3337 modules, 14436 declarations.
+Replayed 750/3337 modules, 15427 declarations.
+Replayed 800/3337 modules, 16051 declarations.
+Replayed 850/3337 modules, 16648 declarations.
+Replayed 900/3337 modules, 17345 declarations.
+Replayed 950/3337 modules, 17804 declarations.
+Replayed 1000/3337 modules, 18196 declarations.
+Replayed 1050/3337 modules, 18504 declarations.
+Replayed 1100/3337 modules, 18923 declarations.
+Replayed 1150/3337 modules, 19203 declarations.
+Replayed 1200/3337 modules, 19584 declarations.
+Replayed 1250/3337 modules, 19740 declarations.
+Replayed 1300/3337 modules, 20203 declarations.
+Replayed 1350/3337 modules, 20591 declarations.
+Replayed 1400/3337 modules, 20970 declarations.
+Replayed 1450/3337 modules, 21269 declarations.
+Replayed 1500/3337 modules, 21605 declarations.
+Replayed 1550/3337 modules, 22002 declarations.
+Replayed 1600/3337 modules, 22350 declarations.
+Replayed 1650/3337 modules, 22653 declarations.
+Replayed 1700/3337 modules, 22923 declarations.
+Replayed 1750/3337 modules, 23181 declarations.
+Replayed 1800/3337 modules, 23485 declarations.
+Replayed 1850/3337 modules, 23701 declarations.
+Replayed 1900/3337 modules, 23915 declarations.
+Replayed 1950/3337 modules, 24141 declarations.
+Replayed 2000/3337 modules, 24430 declarations.
+Replayed 2050/3337 modules, 24654 declarations.
+Replayed 2100/3337 modules, 24857 declarations.
+Replayed 2150/3337 modules, 25006 declarations.
+Replayed 2200/3337 modules, 25332 declarations.
+Replayed 2250/3337 modules, 25612 declarations.
+Replayed 2300/3337 modules, 25820 declarations.
+Replayed 2350/3337 modules, 25983 declarations.
+Replayed 2400/3337 modules, 26136 declarations.
+Replayed 2450/3337 modules, 26333 declarations.
+Replayed 2500/3337 modules, 26471 declarations.
+Replayed 2550/3337 modules, 26623 declarations.
+Replayed 2600/3337 modules, 26752 declarations.
+Replayed 2650/3337 modules, 26955 declarations.
+Replayed 2700/3337 modules, 27236 declarations.
+Replayed 2750/3337 modules, 27654 declarations.
+Replayed 2800/3337 modules, 30763 declarations.
+Replayed 2850/3337 modules, 31122 declarations.
+Replayed 2900/3337 modules, 33258 declarations.
+Replayed 2950/3337 modules, 33999 declarations.
+Replayed 3000/3337 modules, 34862 declarations.
+Replayed 3050/3337 modules, 35677 declarations.
+Replayed 3100/3337 modules, 36034 declarations.
+Replayed 3150/3337 modules, 36392 declarations.
+Replayed 3200/3337 modules, 36525 declarations.
+Replayed 3250/3337 modules, 36685 declarations.
+Replayed 3300/3337 modules, 36843 declarations.
+PASS: kernel replay accepted 36975 safe, total declarations from 3337 project modules. Repeated entries: 193. Unsafe/partial executable helpers skipped: 72.

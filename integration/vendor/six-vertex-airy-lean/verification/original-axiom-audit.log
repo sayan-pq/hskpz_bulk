@@ -1,0 +1,34 @@
+PASS [1/4]: SixVertexJams.LineEnsemble.aggarwalHuang_characterization is a kernel TheoremInfo.
+PASS [2/4]: 0 custom project axioms across 9828 SixVertexJams and 20316 AggarwalHuang declarations.
+PASS [3/4]: All 421 AxiomAudit.lean targets and 4906 Audit.lean targets exist in kernel env.
+PASS [4/4]: Visited 108884 total kernel declarations; axiom union is strictly #[propext, Classical.choice, Quot.sound].
+'SixVertexJams.LineEnsemble.aggarwalHuang_characterization' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixVertexJams.Airy.exists_stationaryAiryLaw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixVertexJams.Airy.stationaryAiryLaw_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixVertexJams.LineEnsemble.lintegral_stationaryAiryProbe_eq_one' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'SixVertexJams.LineEnsemble.exists_parabolicAiryShift_of_gibbs' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'SixVertexJams.LineEnsemble.tendsto_arcticEnsemble' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixVertexJams.ArcticCorner.tendsto_ensembleLaw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixVertexJams.ArcticCorner.tendsto_paperEnsembleLaw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixVertexJams.LineEnsemble.tendsto_normalizedArcticRowLaw_tracyWidom' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'SixVertexJams.LineEnsemble.tracyWidomGUELaw_cdf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixVertexJams.ArcticCorner.interpolatedShape_tendsto_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixVertexJams.WindowLowerTail.exists_arctic_row_twoSided_tail' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'SixVertexJams.ArcticCorner.tendsto_fixedRowLogTail_arcticRate' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'SixVertexJams.Inhomogeneous.partition_eq_izergin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AggarwalHuang.strongCharacterization' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AggarwalHuang.characterization_atCurvature' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AggarwalHuang.characterization_atSlope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AggarwalHuang.zeroSlopeCharacterization' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AggarwalHuang.characterization_atCurvatureAndSlope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AggarwalHuang.sixVertexCharacterization' depends on axioms: [propext, Classical.choice, Quot.sound]

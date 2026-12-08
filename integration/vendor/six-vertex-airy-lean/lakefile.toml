@@ -1,0 +1,22 @@
+name = "aggarwal_huang"
+allowNonModules = true
+defaultTargets = ["AggarwalHuang", "SixVertexJams"]
+packagesDir = "mathlib4/.lake/packages"
+
+[[require]]
+name = "mathlib"
+path = "mathlib4"
+
+[[lean_lib]]
+name = "SixVertexJams"
+globs = ["SixVertexJams", "SixVertexJams.+"]
+
+[[lean_lib]]
+name = "AggarwalHuang"
+globs = ["AggarwalHuang", "AggarwalHuang.+"]
+
+[[lean_lib]]
+name = "AHPortCompat"
+
+[[lean_lib]]
+name = "AHMeasureCompat"
