@@ -16,8 +16,13 @@ concurrency:
 
 jobs:
   verify:
+    name: Verify ${{ matrix.check }}
     runs-on: ubuntu-24.04
     timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [library, theorem-1.3]
     env:
       LEAN_NUM_THREADS: "2"
     steps:
@@ -54,7 +59,13 @@ jobs:
           lake exe cache clean!
 
       - name: Build the library
+        if: ${{ matrix.check == 'library' }}
         run: lake build
 
       - name: Audit the manuscript results
+        if: ${{ matrix.check == 'library' }}
         run: lake env lean scripts/Axioms.lean
+
+      - name: Build and audit Theorem 1.3
+        if: ${{ matrix.check == 'theorem-1.3' }}
+        run: bash integration/check.sh
